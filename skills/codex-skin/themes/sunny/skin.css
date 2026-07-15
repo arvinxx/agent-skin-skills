@@ -1,0 +1,121 @@
+/* ================================================================
+   sunny ☀️ — ENFP 元气橙：奶油暖底、多彩点缀、灵感发动机
+   ================================================================ */
+
+:root.electron-light, :root.electron-dark {
+  color-scheme: light !important;
+
+  --color-background-surface: #fffbef !important;
+  --color-background-surface-under: #fef3d7 !important;
+  --color-background-editor-opaque: #fffdf5 !important;
+  --color-background-elevated-primary: #fffefaf0 !important;
+  --color-background-elevated-primary-opaque: #fffefa !important;
+  --color-background-elevated-secondary: #ff983814 !important;
+  --color-background-elevated-secondary-opaque: #fdf3e0 !important;
+
+  --color-background-button-primary: #ff8a1e !important;
+  --color-background-button-primary-hover: #ff8a1e1a !important;
+  --color-background-button-primary-active: #ff8a1e33 !important;
+  --color-background-button-primary-inactive: #ff8a1e0d !important;
+  --color-background-button-secondary: #ff8a1e14 !important;
+  --color-background-button-secondary-hover: #ff8a1e24 !important;
+  --color-background-button-secondary-active: #ff8a1e33 !important;
+  --color-background-button-secondary-inactive: #ff8a1e0a !important;
+  --color-background-button-tertiary: #ff8a1e10 !important;
+  --color-background-button-tertiary-hover: #ff8a1e20 !important;
+  --color-background-button-tertiary-active: #ff8a1e30 !important;
+
+  --color-background-accent: #ffe7c2 !important;
+  --color-background-accent-hover: #ffdda9 !important;
+  --color-background-accent-active: #ffd391 !important;
+  --color-text-accent: #c25e00 !important;
+  --color-text-on-accent: #ffffff !important;
+  --color-icon-accent: #ff8a1e !important;
+
+  --color-text-foreground: #4b3a25 !important;
+  --color-text-foreground-secondary: #4b3a25b3 !important;
+  --color-text-foreground-tertiary: #4b3a2580 !important;
+  --color-text-button-primary: #ffffff !important;
+  --color-text-button-secondary: #7a5c36 !important;
+  --color-text-button-tertiary: #a1804f !important;
+
+  --color-icon-primary: #5b452ae6 !important;
+  --color-icon-secondary: #5b452ab3 !important;
+  --color-icon-tertiary: #5b452a80 !important;
+
+  --color-border: #f2ddb8 !important;
+  --color-border-heavy: #e7c992 !important;
+  --color-border-light: #f8ecd3 !important;
+  --color-border-focus: #ff8a1e !important;
+
+  /* playful multicolor accents */
+  --color-accent-red: #ff5e6c !important;
+  --color-accent-blue: #3aa0ff !important;
+  --color-accent-yellow: #ffc21e !important;
+  --color-accent-green: #3ecf6a !important;
+  --color-accent-purple: #a06bff !important;
+}
+
+body {
+  background:
+    radial-gradient(1000px 460px at 90% -14%, #ffe9b8 0%, transparent 58%),
+    radial-gradient(760px 380px at -8% 110%, #ffe1e6aa 0%, transparent 60%),
+    linear-gradient(165deg, #fffdf3 0%, #fff4dd 55%, #ffedcf 100%) !important;
+}
+
+aside.app-shell-left-panel {
+  background: linear-gradient(180deg, #fff8e9cc 0%, #ffefd4cc 100%) !important;
+  backdrop-filter: blur(14px);
+}
+
+::-webkit-scrollbar-thumb { background: #f0d3a0 !important; border-radius: 8px; }
+::-webkit-scrollbar-thumb:hover { background: #e5bf7e !important; }
+
+/* confetti sprinkles */
+body::before {
+  content: "";
+  position: fixed; inset: 0; z-index: 0; pointer-events: none; opacity: .55;
+  background:
+    radial-gradient(4px 4px at 8% 18%, #ff5e6c99 45%, transparent 55%),
+    radial-gradient(3px 3px at 26% 8%,  #3aa0ff99 45%, transparent 55%),
+    radial-gradient(4px 4px at 55% 14%, #ffc21e99 45%, transparent 55%),
+    radial-gradient(3px 3px at 76% 6%,  #3ecf6a99 45%, transparent 55%),
+    radial-gradient(4px 4px at 92% 20%, #a06bff99 45%, transparent 55%),
+    radial-gradient(3px 3px at 14% 84%, #ffc21e80 45%, transparent 55%),
+    radial-gradient(4px 4px at 88% 78%, #ff5e6c80 45%, transparent 55%);
+}
+
+/* little sun in the corner */
+body::after {
+  content: "☀️";
+  position: fixed; right: 16px; top: 44px; z-index: 2147483000;
+  font-size: 22px; pointer-events: none; opacity: .8;
+  animation: sunny-bob 6s ease-in-out infinite;
+}
+@keyframes sunny-bob { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
+@media (prefers-reduced-motion: reduce) { body::after { animation: none; } }
+
+/* vscode-token bridge (composer, dropdowns, editors, lists) */
+:root.electron-light, :root.electron-dark {
+  --color-token-main-surface-primary: #fffbef !important;
+  --color-token-main-surface-secondary: #fdf3e0 !important;
+  --color-token-bg-primary: #fffbef !important;
+  --color-token-bg-secondary: #fdf3e0 !important;
+  --color-token-bg-tertiary: #ffe7c2 !important;
+  --color-token-side-bar-background: #fff8e9 !important;
+  --color-token-dropdown-background: #fffefa !important;
+  --color-token-dropdown-foreground: #4b3a25 !important;
+  --color-token-input-background: #fffefa !important;
+  --color-token-foreground: #4b3a25 !important;
+  --color-token-text-primary: #4b3a25 !important;
+  --color-token-text-secondary: #4b3a25b3 !important;
+  --color-token-text-tertiary: #4b3a2580 !important;
+  --color-token-description-foreground: #4b3a25b3 !important;
+  --color-token-border: #f2ddb8 !important;
+  --color-token-border-default: #f2ddb8 !important;
+  --color-token-border-heavy: #e7c992 !important;
+  --color-token-border-light: #f8ecd3 !important;
+  --color-token-list-hover-background: #ff8a1e24 !important;
+  --color-token-editor-background: #fffdf5 !important;
+  --color-token-editor-foreground: #4b3a25 !important;
+}

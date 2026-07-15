@@ -1,0 +1,119 @@
+/* ================================================================
+   meadow 🐄 — 奶牛牧场：奶油底色、青草地脚、田园绿
+   ================================================================ */
+
+:root.electron-light, :root.electron-dark {
+  color-scheme: light !important;
+
+  --color-background-surface: #faf6ec !important;
+  --color-background-surface-under: #f0e9d8 !important;
+  --color-background-editor-opaque: #fdfaf2 !important;
+  --color-background-elevated-primary: #fffdf7f0 !important;
+  --color-background-elevated-primary-opaque: #fffdf7 !important;
+  --color-background-elevated-secondary: #7fa65314 !important;
+  --color-background-elevated-secondary-opaque: #f2f0e2 !important;
+
+  --color-background-button-primary: #57883c !important;
+  --color-background-button-primary-hover: #57883c1a !important;
+  --color-background-button-primary-active: #57883c33 !important;
+  --color-background-button-primary-inactive: #57883c0d !important;
+  --color-background-button-secondary: #57883c14 !important;
+  --color-background-button-secondary-hover: #57883c24 !important;
+  --color-background-button-secondary-active: #57883c33 !important;
+  --color-background-button-secondary-inactive: #57883c0a !important;
+  --color-background-button-tertiary: #57883c10 !important;
+  --color-background-button-tertiary-hover: #57883c20 !important;
+  --color-background-button-tertiary-active: #57883c30 !important;
+
+  --color-background-accent: #e2eed2 !important;
+  --color-background-accent-hover: #d7e7c2 !important;
+  --color-background-accent-active: #cce0b3 !important;
+  --color-text-accent: #3c6622 !important;
+  --color-text-on-accent: #ffffff !important;
+  --color-icon-accent: #57883c !important;
+
+  --color-text-foreground: #4a3f2e !important;
+  --color-text-foreground-secondary: #4a3f2eb3 !important;
+  --color-text-foreground-tertiary: #4a3f2e80 !important;
+  --color-text-button-primary: #ffffff !important;
+  --color-text-button-secondary: #6b5d45 !important;
+  --color-text-button-tertiary: #8d7f66 !important;
+
+  --color-icon-primary: #55482fe6 !important;
+  --color-icon-secondary: #55482fb3 !important;
+  --color-icon-tertiary: #55482f80 !important;
+
+  --color-border: #ddd3ba !important;
+  --color-border-heavy: #cbbf9f !important;
+  --color-border-light: #ece5d2 !important;
+  --color-border-focus: #57883c !important;
+}
+
+body {
+  background:
+    radial-gradient(1100px 420px at 88% -12%, #fdf3d7 0%, transparent 60%),
+    linear-gradient(180deg, #fbf7ec 0%, #f6f0dd 70%, #eef0d8 100%) !important;
+}
+
+aside.app-shell-left-panel {
+  background: linear-gradient(180deg, #f7f2e4cc 0%, #efe9d6cc 100%) !important;
+  backdrop-filter: blur(14px);
+}
+
+::-webkit-scrollbar-thumb { background: #cfc4a4 !important; border-radius: 8px; }
+::-webkit-scrollbar-thumb:hover { background: #beb18c !important; }
+
+/* grass strip along the bottom, drawn in pure CSS */
+body::after {
+  content: "";
+  position: fixed; left: 0; right: 0; bottom: 0; height: 26px;
+  z-index: 2147483000; pointer-events: none;
+  background:
+    /* tiny flowers */
+    radial-gradient(3px 3px at 12% 30%, #fff 45%, transparent 55%),
+    radial-gradient(3px 3px at 47% 22%, #ffe08a 45%, transparent 55%),
+    radial-gradient(3px 3px at 78% 34%, #fff 45%, transparent 55%),
+    /* grass blades: two offset layers of spikes */
+    repeating-linear-gradient(80deg,  transparent 0 7px, #6fae4d 7px 9px, transparent 9px 16px),
+    repeating-linear-gradient(100deg, transparent 0 8px, #5c9c3f 8px 10px, transparent 10px 15px),
+    linear-gradient(180deg, transparent 0%, #6fae4d33 20%, #5f9f41 70%);
+}
+
+/* a cow that wanders the pasture (element injected by skin.js) */
+.meadow-cow {
+  position: fixed; bottom: 16px; left: 0; z-index: 2147483001;
+  font-size: 26px; pointer-events: none;
+  animation: cow-roam 70s linear infinite alternate;
+}
+@keyframes cow-roam {
+  0%   { transform: translateX(4vw) scaleX(1); }
+  49%  { transform: translateX(88vw) scaleX(1); }
+  51%  { transform: translateX(88vw) scaleX(-1); }
+  100% { transform: translateX(4vw) scaleX(-1); }
+}
+@media (prefers-reduced-motion: reduce) { .meadow-cow { animation: none; left: 4vw; } }
+
+/* vscode-token bridge (composer, dropdowns, editors, lists) */
+:root.electron-light, :root.electron-dark {
+  --color-token-main-surface-primary: #faf6ec !important;
+  --color-token-main-surface-secondary: #f2f0e2 !important;
+  --color-token-bg-primary: #faf6ec !important;
+  --color-token-bg-secondary: #f2f0e2 !important;
+  --color-token-bg-tertiary: #e2eed2 !important;
+  --color-token-side-bar-background: #f7f2e4 !important;
+  --color-token-dropdown-background: #fffdf7 !important;
+  --color-token-dropdown-foreground: #4a3f2e !important;
+  --color-token-input-background: #fffdf7 !important;
+  --color-token-foreground: #4a3f2e !important;
+  --color-token-text-primary: #4a3f2e !important;
+  --color-token-text-secondary: #4a3f2eb3 !important;
+  --color-token-text-tertiary: #4a3f2e80 !important;
+  --color-token-description-foreground: #4a3f2eb3 !important;
+  --color-token-border: #ddd3ba !important;
+  --color-token-border-default: #ddd3ba !important;
+  --color-token-border-heavy: #cbbf9f !important;
+  --color-token-border-light: #ece5d2 !important;
+  --color-token-list-hover-background: #57883c24 !important;
+  --color-token-editor-background: #fdfaf2 !important;
+  --color-token-editor-foreground: #4a3f2e !important;
+}

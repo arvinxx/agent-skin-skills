@@ -1,0 +1,114 @@
+/* ================================================================
+   portal 🛸 — 瑞克与莫蒂：暗夜实验室、传送门荧光绿
+   ================================================================ */
+
+:root.electron-light, :root.electron-dark {
+  color-scheme: dark !important;
+
+  --color-background-surface: #0c1512 !important;
+  --color-background-surface-under: #060b09 !important;
+  --color-background-editor-opaque: #101b17 !important;
+  --color-background-elevated-primary: #121f1af2 !important;
+  --color-background-elevated-primary-opaque: #121f1a !important;
+  --color-background-elevated-secondary: #3bff6e12 !important;
+  --color-background-elevated-secondary-opaque: #16261f !important;
+
+  --color-background-button-primary: #35e05f !important;
+  --color-background-button-primary-hover: #35e05f1a !important;
+  --color-background-button-primary-active: #35e05f33 !important;
+  --color-background-button-primary-inactive: #35e05f0d !important;
+  --color-background-button-secondary: #35e05f14 !important;
+  --color-background-button-secondary-hover: #35e05f24 !important;
+  --color-background-button-secondary-active: #35e05f33 !important;
+  --color-background-button-secondary-inactive: #35e05f0a !important;
+  --color-background-button-tertiary: #35e05f10 !important;
+  --color-background-button-tertiary-hover: #35e05f20 !important;
+  --color-background-button-tertiary-active: #35e05f30 !important;
+
+  --color-background-accent: #0f3a20 !important;
+  --color-background-accent-hover: #124524 !important;
+  --color-background-accent-active: #155029 !important;
+  --color-text-accent: #6bffa0 !important;
+  --color-text-on-accent: #04140a !important;
+  --color-icon-accent: #46f57a !important;
+
+  --color-text-foreground: #d9ffe6 !important;
+  --color-text-foreground-secondary: #d9ffe6b3 !important;
+  --color-text-foreground-tertiary: #d9ffe680 !important;
+  --color-text-button-primary: #04140a !important;
+  --color-text-button-secondary: #9fe8b8 !important;
+  --color-text-button-tertiary: #6fae87 !important;
+
+  --color-icon-primary: #c9f5d9e6 !important;
+  --color-icon-secondary: #c9f5d9b3 !important;
+  --color-icon-tertiary: #c9f5d980 !important;
+
+  --color-border: #1f4a33 !important;
+  --color-border-heavy: #2c6a48 !important;
+  --color-border-light: #16352575 !important;
+  --color-border-focus: #46f57a !important;
+
+  /* terminal goes portal-green too */
+  --vscode-terminal-ansiGreen: #46f57a !important;
+  --vscode-terminal-ansiBrightGreen: #7dffab !important;
+}
+
+/* deep-space lab with a portal glow */
+body {
+  background:
+    radial-gradient(900px 620px at 78% 18%, #1a5c2e55 0%, transparent 60%),
+    radial-gradient(700px 480px at 12% 88%, #10381f66 0%, transparent 65%),
+    radial-gradient(2px 2px at 22% 26%, #8dffb666 40%, transparent 60%),
+    radial-gradient(2px 2px at 68% 64%, #8dffb64d 40%, transparent 60%),
+    radial-gradient(1.5px 1.5px at 84% 42%, #ffffff40 40%, transparent 60%),
+    linear-gradient(200deg, #0d1712 0%, #08100c 55%, #0a140f 100%) !important;
+}
+
+aside.app-shell-left-panel {
+  background: linear-gradient(180deg, #0e1b15d9 0%, #091009e6 100%) !important;
+  border-right: 1px solid #1f4a33;
+  backdrop-filter: blur(14px);
+}
+
+::-webkit-scrollbar-thumb { background: #1f4a33 !important; border-radius: 8px; }
+::-webkit-scrollbar-thumb:hover { background: #2c6a48 !important; }
+
+/* swirling portal in the corner */
+body::after {
+  content: "";
+  position: fixed; right: -60px; bottom: -60px; width: 220px; height: 220px;
+  z-index: 0; pointer-events: none; border-radius: 50%; opacity: .5;
+  background:
+    radial-gradient(circle at 50% 50%,
+      #d8ffe4 0%, #6bffa0 12%, #1fae4e 26%, #0d5c28 42%, transparent 62%),
+    conic-gradient(from 0deg, transparent 0deg, #46f57a55 90deg, transparent 180deg, #46f57a33 270deg, transparent 360deg);
+  filter: blur(2px);
+  animation: portal-spin 14s linear infinite;
+}
+@keyframes portal-spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { body::after { animation: none; } }
+
+/* vscode-token bridge (composer, dropdowns, editors, lists) */
+:root.electron-light, :root.electron-dark {
+  --color-token-main-surface-primary: #0c1512 !important;
+  --color-token-main-surface-secondary: #16261f !important;
+  --color-token-bg-primary: #0c1512 !important;
+  --color-token-bg-secondary: #16261f !important;
+  --color-token-bg-tertiary: #0f3a20 !important;
+  --color-token-side-bar-background: #0e1b15 !important;
+  --color-token-dropdown-background: #121f1a !important;
+  --color-token-dropdown-foreground: #d9ffe6 !important;
+  --color-token-input-background: #121f1a !important;
+  --color-token-foreground: #d9ffe6 !important;
+  --color-token-text-primary: #d9ffe6 !important;
+  --color-token-text-secondary: #d9ffe6b3 !important;
+  --color-token-text-tertiary: #d9ffe680 !important;
+  --color-token-description-foreground: #d9ffe6b3 !important;
+  --color-token-border: #1f4a33 !important;
+  --color-token-border-default: #1f4a33 !important;
+  --color-token-border-heavy: #2c6a48 !important;
+  --color-token-border-light: #163525 !important;
+  --color-token-list-hover-background: #35e05f24 !important;
+  --color-token-editor-background: #101b17 !important;
+  --color-token-editor-foreground: #d9ffe6 !important;
+}

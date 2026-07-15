@@ -1,0 +1,124 @@
+/* ================================================================
+   sakura 🌸 — 粉樱少女系：柔粉渐变、樱花飘落、圆角气泡感
+   ================================================================ */
+
+:root.electron-light, :root.electron-dark {
+  color-scheme: light !important;
+
+  /* surfaces */
+  --color-background-surface: #fff2f8 !important;
+  --color-background-surface-under: #ffe4f0 !important;
+  --color-background-editor-opaque: #fff7fb !important;
+  --color-background-elevated-primary: #fffbfdf2 !important;
+  --color-background-elevated-primary-opaque: #fffbfd !important;
+  --color-background-elevated-secondary: #ff9fc71a !important;
+  --color-background-elevated-secondary-opaque: #ffeaf4 !important;
+
+  /* buttons */
+  --color-background-button-primary: #f76fa8 !important;
+  --color-background-button-primary-hover: #f76fa81a !important;
+  --color-background-button-primary-active: #f76fa833 !important;
+  --color-background-button-primary-inactive: #f76fa80d !important;
+  --color-background-button-secondary: #f76fa814 !important;
+  --color-background-button-secondary-hover: #f76fa824 !important;
+  --color-background-button-secondary-active: #f76fa833 !important;
+  --color-background-button-secondary-inactive: #f76fa80a !important;
+  --color-background-button-tertiary: #f76fa810 !important;
+  --color-background-button-tertiary-hover: #f76fa820 !important;
+  --color-background-button-tertiary-active: #f76fa830 !important;
+
+  /* accent */
+  --color-background-accent: #ffd7e8 !important;
+  --color-background-accent-hover: #ffc9e0 !important;
+  --color-background-accent-active: #ffbbd8 !important;
+  --color-text-accent: #d6367f !important;
+  --color-text-on-accent: #ffffff !important;
+  --color-icon-accent: #e8559a !important;
+
+  /* text */
+  --color-text-foreground: #4d2438 !important;
+  --color-text-foreground-secondary: #4d2438b3 !important;
+  --color-text-foreground-tertiary: #4d243880 !important;
+  --color-text-button-primary: #ffffff !important;
+  --color-text-button-secondary: #82425e !important;
+  --color-text-button-tertiary: #a56b85 !important;
+
+  /* icons */
+  --color-icon-primary: #5c2e44e6 !important;
+  --color-icon-secondary: #5c2e44b3 !important;
+  --color-icon-tertiary: #5c2e4480 !important;
+
+  /* borders */
+  --color-border: #f3bcd4 !important;
+  --color-border-heavy: #eba3c4 !important;
+  --color-border-light: #f9d8e7 !important;
+  --color-border-focus: #f76fa8 !important;
+
+  /* vscode-token bridge (composer, dropdowns, editors, lists) */
+  --color-token-main-surface-primary: #fff2f8 !important;
+  --color-token-main-surface-secondary: #ffeaf4 !important;
+  --color-token-bg-primary: #fff2f8 !important;
+  --color-token-bg-secondary: #ffeaf4 !important;
+  --color-token-bg-tertiary: #ffd7e8 !important;
+  --color-token-side-bar-background: #ffeef6 !important;
+  --color-token-dropdown-background: #fffbfd !important;
+  --color-token-dropdown-foreground: #4d2438 !important;
+  --color-token-input-background: #fffbfd !important;
+  --color-token-foreground: #4d2438 !important;
+  --color-token-text-primary: #4d2438 !important;
+  --color-token-text-secondary: #4d2438b3 !important;
+  --color-token-text-tertiary: #4d243880 !important;
+  --color-token-description-foreground: #4d2438b3 !important;
+  --color-token-border: #f3bcd4 !important;
+  --color-token-border-default: #f3bcd4 !important;
+  --color-token-border-heavy: #eba3c4 !important;
+  --color-token-border-light: #f9d8e7 !important;
+  --color-token-list-hover-background: #f76fa824 !important;
+  --color-token-editor-background: #fff7fb !important;
+  --color-token-editor-foreground: #4d2438 !important;
+}
+
+/* window & main canvas: soft pink gradient */
+body {
+  background:
+    radial-gradient(1200px 500px at 85% -10%, #ffd9ec 0%, transparent 60%),
+    radial-gradient(900px 420px at -10% 108%, #ffe1ef 0%, transparent 55%),
+    linear-gradient(160deg, #fff5fa 0%, #ffeaf4 48%, #ffdfee 100%) !important;
+}
+
+/* sidebar */
+aside.app-shell-left-panel {
+  background: linear-gradient(180deg, #ffeef699 0%, #ffe3f0b3 100%) !important;
+  backdrop-filter: blur(18px) saturate(1.2);
+}
+
+/* pink scrollbars */
+::-webkit-scrollbar-thumb { background: #f4b6d2 !important; border-radius: 8px; }
+::-webkit-scrollbar-thumb:hover { background: #ef9cc3 !important; }
+
+/* subtle sparkle layer over everything, non-interactive */
+body::before {
+  content: "";
+  position: fixed; inset: 0; z-index: 0; pointer-events: none;
+  background:
+    radial-gradient(3px 3px at 18% 22%, #ffffffcc 40%, transparent 60%),
+    radial-gradient(2px 2px at 64% 12%, #ffd1e6cc 40%, transparent 60%),
+    radial-gradient(2.5px 2.5px at 82% 38%, #ffffff99 40%, transparent 60%),
+    radial-gradient(2px 2px at 38% 76%, #ffc6dfcc 40%, transparent 60%),
+    radial-gradient(3px 3px at 91% 82%, #ffffffb3 40%, transparent 60%);
+}
+
+/* falling petals (elements injected by skin.js) */
+.sakura-petal {
+  position: fixed; top: -24px; z-index: 2147483000; pointer-events: none;
+  width: 14px; height: 12px;
+  background: radial-gradient(circle at 30% 30%, #ffd3e6, #f9a8cd);
+  border-radius: 60% 0 60% 60%;
+  opacity: .8;
+  animation: sakura-fall linear infinite;
+}
+@keyframes sakura-fall {
+  0%   { transform: translate3d(0, -4vh, 0) rotate(0deg); }
+  100% { transform: translate3d(var(--drift, 6vw), 108vh, 0) rotate(340deg); }
+}
+@media (prefers-reduced-motion: reduce) { .sakura-petal { display: none; } }
