@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMid slice">
+  <!-- very faint nautical backdrop: distant island + ship + compass, tinted blue -->
+  <g fill="none" stroke="#3f7fb0" stroke-width="3" opacity="0.16">
+    <!-- horizon waves -->
+    <path d="M0 720 q60 -18 120 0 t120 0 t120 0 t120 0 t120 0 t120 0 t120 0 t120 0 t120 0 t120 0 t120 0 t120 0 t120 0"/>
+    <path d="M0 790 q60 -18 120 0 t120 0 t120 0 t120 0 t120 0 t120 0 t120 0 t120 0 t120 0 t120 0 t120 0 t120 0 t120 0"/>
+    <path d="M0 860 q60 -18 120 0 t120 0 t120 0 t120 0 t120 0 t120 0 t120 0 t120 0 t120 0 t120 0 t120 0 t120 0 t120 0"/>
+  </g>
+  <!-- distant island -->
+  <path d="M1120 700 q60 -120 150 -128 q90 8 150 128 z" fill="#4d86ad" opacity="0.12"/>
+  <path d="M1250 574 l6 -40 22 8 z" fill="#4d86ad" opacity="0.12"/>
+  <!-- distant ship -->
+  <g fill="#3f7fb0" opacity="0.13">
+    <path d="M300 690 q40 22 100 0 l-12 20 q-38 12 -76 0 z"/>
+    <rect x="336" y="612" width="4" height="80"/>
+    <path d="M340 616 q34 6 26 66 l-26 -4 z"/>
+  </g>
+  <!-- big faint compass rose -->
+  <g transform="translate(800 460)" opacity="0.07" fill="#2f6d94" stroke="#2f6d94" stroke-width="4">
+    <circle r="230" fill="none"/>
+    <circle r="180" fill="none"/>
+    <path d="M0 -230 L34 -20 L0 0 L-34 -20 Z"/>
+    <path d="M0 230 L34 20 L0 0 L-34 20 Z"/>
+    <path d="M-230 0 L-20 34 L0 0 L-20 -34 Z"/>
+    <path d="M230 0 L20 34 L0 0 L20 -34 Z"/>
+    <g opacity="0.7">
+      <path d="M163 -163 L36 -8 L8 -36 Z"/>
+      <path d="M-163 163 L-36 8 L-8 36 Z"/>
+      <path d="M-163 -163 L-8 -36 L-36 -8 Z"/>
+      <path d="M163 163 L8 36 L36 8 Z"/>
+    </g>
+  </g>
+</svg>

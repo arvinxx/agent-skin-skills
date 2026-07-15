@@ -1,14 +1,17 @@
-/* ================================================================
-   grand-line 🏴‍☠️ — 伟大航路：晴空海面、船帆白、航海橙
-   ================================================================ */
+/* ============================================================================
+   grand-line 🏴‍☠️ — 伟大航路（沉浸式全皮肤）
+   海报级 hero banner + 背景航海插画 + 品牌标识 + 限定徽章 + 罗盘。
+   全部为原创手绘 SVG（内联 data URI，离线可用），非换色而已。
+   ============================================================================ */
 
 :root.electron-light, :root.electron-dark {
   color-scheme: light !important;
 
-  --color-background-surface: #eaf6ff !important;
+  /* 让主表面半透明，透出背景插画 */
+  --color-background-surface: #eaf6ffe6 !important;
   --color-background-surface-under: #d6ecfc !important;
   --color-background-editor-opaque: #f4fbff !important;
-  --color-background-elevated-primary: #ffffffe8 !important;
+  --color-background-elevated-primary: #ffffffe6 !important;
   --color-background-elevated-primary-opaque: #fdfeff !important;
   --color-background-elevated-secondary: #1e88d214 !important;
   --color-background-elevated-secondary-opaque: #e3f2fd !important;
@@ -16,15 +19,8 @@
   --color-background-button-primary: #1273b8 !important;
   --color-background-button-primary-hover: #1273b81a !important;
   --color-background-button-primary-active: #1273b833 !important;
-  --color-background-button-primary-inactive: #1273b80d !important;
   --color-background-button-secondary: #1273b814 !important;
   --color-background-button-secondary-hover: #1273b824 !important;
-  --color-background-button-secondary-active: #1273b833 !important;
-  --color-background-button-secondary-inactive: #1273b80a !important;
-  --color-background-button-tertiary: #1273b810 !important;
-  --color-background-button-tertiary-hover: #1273b820 !important;
-  --color-background-button-tertiary-active: #1273b830 !important;
-
   --color-background-accent: #cfe9fb !important;
   --color-background-accent-hover: #bfe1f9 !important;
   --color-background-accent-active: #aed8f6 !important;
@@ -32,86 +28,121 @@
   --color-text-on-accent: #ffffff !important;
   --color-icon-accent: #1273b8 !important;
 
-  --color-text-foreground: #16344a !important;
-  --color-text-foreground-secondary: #16344ab3 !important;
-  --color-text-foreground-tertiary: #16344a80 !important;
+  --color-text-foreground: #123048 !important;
+  --color-text-foreground-secondary: #123048b3 !important;
+  --color-text-foreground-tertiary: #12304880 !important;
   --color-text-button-primary: #ffffff !important;
-  --color-text-button-secondary: #2a5877 !important;
-  --color-text-button-tertiary: #55809d !important;
-
-  --color-icon-primary: #1d425ee6 !important;
-  --color-icon-secondary: #1d425eb3 !important;
-  --color-icon-tertiary: #1d425e80 !important;
+  --color-icon-primary: #163a54e6 !important;
+  --color-icon-secondary: #163a54b3 !important;
+  --color-icon-tertiary: #163a5480 !important;
 
   --color-border: #b5d9ef !important;
   --color-border-heavy: #93c6e6 !important;
   --color-border-light: #d4eaf7 !important;
   --color-border-focus: #f5a623 !important;
-
-  /* 航海橙点缀 */
   --color-accent-orange: #f08c1b !important;
-  --color-text-warning: #b25f00 !important;
+
+  /* vscode-token 桥接（输入框/下拉/编辑器） */
+  --color-token-main-surface-primary: #eaf6ffe6 !important;
+  --color-token-main-surface-secondary: #e3f2fd !important;
+  --color-token-bg-primary: #eaf6ffe6 !important;
+  --color-token-bg-secondary: #e3f2fd !important;
+  --color-token-bg-tertiary: #cfe9fb !important;
+  --color-token-side-bar-background: #f2faffd9 !important;
+  --color-token-dropdown-background: #fdfeff !important;
+  --color-token-dropdown-foreground: #123048 !important;
+  --color-token-input-background: #ffffffcc !important;
+  --color-token-foreground: #123048 !important;
+  --color-token-text-primary: #123048 !important;
+  --color-token-text-secondary: #123048b3 !important;
+  --color-token-text-tertiary: #12304880 !important;
+  --color-token-description-foreground: #123048b3 !important;
+  --color-token-border: #b5d9ef !important;
+  --color-token-border-default: #b5d9ef !important;
+  --color-token-border-heavy: #93c6e6 !important;
+  --color-token-border-light: #d4eaf7 !important;
+  --color-token-list-hover-background: #1273b81f !important;
+  --color-token-editor-background: #f4fbff !important;
+  --color-token-editor-foreground: #123048 !important;
 }
 
-/* sky & sea */
+/* 全窗背景：航海插画（极淡）叠在海天渐变上 */
 body {
   background:
+    image-set(url("asset:bg.svg")) no-repeat center 20% / min(1600px, 120%) auto,
     radial-gradient(1400px 480px at 50% -18%, #ffffff 0%, transparent 55%),
-    radial-gradient(1000px 300px at 12% 112%, #a8d8f0aa 0%, transparent 60%),
-    linear-gradient(180deg, #cfeafe 0%, #e8f6ff 42%, #bfe0f6 100%) !important;
+    linear-gradient(180deg, #cfeafe 0%, #e8f6ff 45%, #d3ecfb 100%) !important;
+  background-blend-mode: normal !important;
 }
 
-/* clouds drifting on the horizon */
-body::before {
-  content: "";
-  position: fixed; inset: 0; z-index: 0; pointer-events: none; opacity: .5;
-  background:
-    radial-gradient(140px 42px at 18% 16%, #ffffff 58%, transparent 62%),
-    radial-gradient(90px 30px at 25% 13%, #ffffff 58%, transparent 62%),
-    radial-gradient(170px 46px at 74% 9%, #ffffffd9 58%, transparent 62%),
-    radial-gradient(110px 34px at 82% 13%, #ffffffd9 58%, transparent 62%);
-}
-
-/* sail-white translucent sidebar */
+/* 侧栏半透明，透出背景 */
 aside.app-shell-left-panel {
-  background: linear-gradient(180deg, #f2faffcc 0%, #ddefface 100%) !important;
-  backdrop-filter: blur(16px);
+  background: linear-gradient(180deg, #f2faffe0 0%, #e3f1fbe0 100%) !important;
+  backdrop-filter: blur(14px) saturate(1.05);
 }
 
 ::-webkit-scrollbar-thumb { background: #8fc3e4 !important; border-radius: 8px; }
 ::-webkit-scrollbar-thumb:hover { background: #6cb0da !important; }
 
-/* compass rose in the corner */
-body::after {
-  content: "☸";
-  position: fixed; right: 18px; bottom: 12px; z-index: 2147483000;
-  font-size: 26px; color: #1273b8; opacity: .35; pointer-events: none;
-  animation: gl-wheel 24s linear infinite;
+/* ---- Hero 海报 banner ---- */
+.cs-hero {
+  position: relative;
+  width: min(100%, 940px);
+  margin: 4px auto 26px;
+  aspect-ratio: 1200 / 300;
+  max-height: 250px;
+  border-radius: 20px;
+  overflow: hidden;
+  background: #123a5e url("asset:hero.svg") center / cover no-repeat;
+  box-shadow: 0 18px 44px -18px #0e3a5f80, inset 0 0 0 1px #ffffff2e;
+  isolation: isolate;
 }
-@keyframes gl-wheel { to { transform: rotate(360deg); } }
-@media (prefers-reduced-motion: reduce) { body::after { animation: none; } }
+.cs-hero__scrim {
+  position: absolute; inset: 0;
+  background: linear-gradient(90deg, #0b2740cc 0%, #0b274070 34%, transparent 60%);
+}
+.cs-hero__brand {
+  position: absolute; left: 30px; top: 50%; transform: translateY(-50%);
+  color: #fff; text-shadow: 0 2px 12px #0009;
+}
+.cs-hero__brand .kicker {
+  font-size: 12px; letter-spacing: .32em; text-transform: uppercase;
+  color: #ffe4b0; font-weight: 700; margin-bottom: 8px; display: flex; align-items: center; gap: 8px;
+}
+.cs-hero__brand .title {
+  font-size: clamp(26px, 3.4vw, 44px); font-weight: 800; line-height: 1.02;
+  letter-spacing: .01em; font-family: "Baskerville", "Songti SC", "Georgia", serif;
+}
+.cs-hero__brand .sub { margin-top: 10px; font-size: 13px; color: #eaf4ffcc; max-width: 380px; }
+.cs-hero__badge {
+  position: absolute; right: 26px; top: 50%; transform: translateY(-50%) rotate(-8deg);
+  width: 96px; height: 96px; border-radius: 50%;
+  background: radial-gradient(circle at 50% 38%, #fff2cf, #e9b64a 66%, #b9821f);
+  border: 3px double #fff3d0; box-shadow: 0 8px 22px -6px #0007;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  color: #5a3a0c; text-align: center; font-weight: 800;
+}
+.cs-hero__badge .b1 { font-size: 9px; letter-spacing: .18em; }
+.cs-hero__badge .b2 { font-size: 15px; letter-spacing: .04em; margin: 1px 0; }
+.cs-hero__badge .b3 { font-size: 8px; letter-spacing: .12em; opacity: .85; }
 
-/* vscode-token bridge (composer, dropdowns, editors, lists) */
-:root.electron-light, :root.electron-dark {
-  --color-token-main-surface-primary: #eaf6ff !important;
-  --color-token-main-surface-secondary: #e3f2fd !important;
-  --color-token-bg-primary: #eaf6ff !important;
-  --color-token-bg-secondary: #e3f2fd !important;
-  --color-token-bg-tertiary: #cfe9fb !important;
-  --color-token-side-bar-background: #f2faff !important;
-  --color-token-dropdown-background: #fdfeff !important;
-  --color-token-dropdown-foreground: #16344a !important;
-  --color-token-input-background: #fdfeff !important;
-  --color-token-foreground: #16344a !important;
-  --color-token-text-primary: #16344a !important;
-  --color-token-text-secondary: #16344ab3 !important;
-  --color-token-text-tertiary: #16344a80 !important;
-  --color-token-description-foreground: #16344ab3 !important;
-  --color-token-border: #b5d9ef !important;
-  --color-token-border-default: #b5d9ef !important;
-  --color-token-border-heavy: #93c6e6 !important;
-  --color-token-border-light: #d4eaf7 !important;
-  --color-token-list-hover-background: #1273b824 !important;
-  --color-token-editor-background: #f4fbff !important;
-  --color-token-editor-foreground: #16344a !important;
+/* ---- 顶部中央品牌标识（标题栏） ---- */
+.cs-brand {
+  position: fixed; top: 9px; left: 50%; transform: translateX(-50%);
+  z-index: 2147483000; pointer-events: none;
+  display: flex; align-items: center; gap: 8px;
+  font: 700 12.5px/1 "Baskerville","Songti SC",serif; letter-spacing: .26em;
+  color: #0d5c96; text-transform: uppercase;
 }
+.cs-brand::before, .cs-brand::after { content: "⚓"; font-size: 12px; opacity: .8; letter-spacing: 0; }
+
+/* ---- 右下角罗盘 ---- */
+.cs-compass {
+  position: fixed; right: 18px; bottom: 74px; z-index: 2147482000;
+  width: 60px; height: 60px; pointer-events: none; opacity: .9;
+  background: url("asset:compass.svg") center / contain no-repeat;
+  filter: drop-shadow(0 6px 12px #0e3a5f66);
+  animation: cs-compass-sway 7s ease-in-out infinite;
+}
+@keyframes cs-compass-sway { 0%,100% { transform: rotate(-6deg); } 50% { transform: rotate(6deg); } }
+@media (prefers-reduced-motion: reduce) { .cs-compass { animation: none; } }

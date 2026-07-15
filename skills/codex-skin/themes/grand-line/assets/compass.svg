@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120">
+  <defs>
+    <radialGradient id="brass" cx="50%" cy="40%" r="60%">
+      <stop offset="0%" stop-color="#ffe6a8"/>
+      <stop offset="60%" stop-color="#e0a63c"/>
+      <stop offset="100%" stop-color="#9c6b1e"/>
+    </radialGradient>
+  </defs>
+  <circle cx="60" cy="60" r="56" fill="url(#brass)" stroke="#7a4e14" stroke-width="3"/>
+  <circle cx="60" cy="60" r="46" fill="#0e3350" stroke="#7a4e14" stroke-width="2"/>
+  <!-- compass star -->
+  <g>
+    <path d="M60 16 L70 56 L60 60 L50 56 Z" fill="#eaf4fb"/>
+    <path d="M60 104 L70 64 L60 60 L50 64 Z" fill="#9cc4dc"/>
+    <path d="M16 60 L56 50 L60 60 L56 70 Z" fill="#9cc4dc"/>
+    <path d="M104 60 L64 50 L60 60 L64 70 Z" fill="#eaf4fb"/>
+    <g opacity="0.85">
+      <path d="M90 30 L64 56 L60 60 Z" fill="#5f97b8"/>
+      <path d="M30 90 L56 64 L60 60 Z" fill="#5f97b8"/>
+      <path d="M30 30 L60 60 L56 64 Z" fill="#7fb0cd"/>
+      <path d="M90 90 L60 60 L64 56 Z" fill="#7fb0cd"/>
+    </g>
+  </g>
+  <circle cx="60" cy="60" r="5" fill="#ffd77a" stroke="#7a4e14" stroke-width="1.5"/>
+</svg>
