@@ -149,7 +149,7 @@ function cmdList() {
   for (const t of themes) {
     let desc = '';
     try { desc = JSON.parse(fs.readFileSync(path.join(t.dir, 'meta.json'), 'utf8')).description ?? ''; } catch { /* optional */ }
-    console.log(`  ${t.name}${t.user ? ' (user)' : ''}${active === t.name ? '  *ACTIVE*' : ''}  ${desc}`);
+    console.log(`  ${t.name}${t.source !== 'builtin' ? ` (${t.source})` : ''}${active === t.name ? '  *ACTIVE*' : ''}  ${desc}`);
   }
 }
 

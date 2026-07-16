@@ -52,8 +52,11 @@ node scripts/codex-skin.mjs install            # 登录自动运行，始终保�
 | `meadow` 🐄 | 沉浸式 | 奶牛牧场：**大奶牛吉祥物** + 手绘草地 + 散步小牛 |
 | `sunny` ☀️ | 配色+装饰 | ENFP 元气橙：暖底 + 彩色纸屑 |
 
-自定义/沉浸式主题写法见 `skills/codex-skin/references/theme-authoring.md`
-（design token 清单 + `CodexSkin` 沉浸式 API + CSP + CDP 自查截图）。
+定制主题默认放 `~/agent-skins/themes/`（git 之外，可含用户自备照片等个人素材，
+同名覆盖内置主题）。制作流程是标准化的——**先和用户对齐主题类型**
+（真人/明星 · 动漫/IP · 抽象/写意，三类设计配方完全不同），再按配方实现、CDP 截图迭代，
+详见 `skills/codex-skin/SKILL.md` 与 `skills/codex-skin/references/theme-authoring.md`
+（design token 清单 + `CodexSkin` 沉浸式 API + CSP + 类型配方 + CDP 自查截图）。
 
 ### 作为 Codex skill 安装
 

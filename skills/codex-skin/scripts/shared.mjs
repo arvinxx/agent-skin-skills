@@ -16,6 +16,10 @@ export const STATE_FILE = path.join(SKIN_HOME, 'state.json');
 export const ACTIVE_FILE = path.join(SKIN_HOME, 'active.json'); // watched by the daemon for live switching
 export const USER_THEMES_DIR = path.join(SKIN_HOME, 'themes');
 export const BUILTIN_THEMES_DIR = path.join(SKILL_ROOT, 'themes');
+// Canonical home for user-made themes (kept out of the skill repo so personal
+// material — e.g. celebrity photos — never lands in git). Override: AGENT_SKINS_DIR.
+export const AGENT_SKINS_THEMES_DIR = path.join(
+  process.env.AGENT_SKINS_DIR || path.join(HOME, 'agent-skins'), 'themes');
 export const BUNDLE_ID = 'com.openai.codex';
 export const DEFAULT_PORT = Number(process.env.CODEX_SKIN_PORT || 9333);
 export const DAEMON_PID_FILE = path.join(SKIN_HOME, 'daemon.pid');
@@ -115,17 +119,29 @@ const MIME = {
   '.webp': 'image/webp', '.svg': 'image/svg+xml', '.avif': 'image/avif',
 };
 
+// Scan order = precedence order (later wins on name clash):
+// builtin (skill repo) < ~/agent-skins/themes (user-made) < ~/.codex/skins/themes (local overrides).
+const THEME_SOURCES = [
+  { base: BUILTIN_THEMES_DIR, source: 'builtin', priority: 0 },
+  { base: AGENT_SKINS_THEMES_DIR, source: 'agent-skins', priority: 1 },
+  { base: USER_THEMES_DIR, source: 'codex-user', priority: 2 },
+];
+
 export function themeDirs() {
-  const dirs = [];
-  for (const base of [BUILTIN_THEMES_DIR, USER_THEMES_DIR]) {
+  const byName = new Map();
+  for (const { base, source, priority } of THEME_SOURCES) {
     if (!fs.existsSync(base)) continue;
     for (const name of fs.readdirSync(base)) {
       if (name.startsWith('_') || name.startsWith('.')) continue;
       const dir = path.join(base, name);
-      if (fs.existsSync(path.join(dir, 'skin.css'))) dirs.push({ name, dir, user: base === USER_THEMES_DIR });
+      if (!fs.existsSync(path.join(dir, 'skin.css'))) continue;
+      const prev = byName.get(name);
+      if (!prev || priority > prev.priority) {
+        byName.set(name, { name, dir, source, priority, user: priority > 0 });
+      }
     }
   }
-  return dirs;
+  return [...byName.values()];
 }
 
 // [{name, description, preview?}] for the in-app switcher gallery.
@@ -156,7 +172,7 @@ export function resolveTheme(arg) {
   if (arg.endsWith('.css') && fs.existsSync(arg)) return { name: path.basename(arg, '.css'), dir: path.dirname(arg), cssFile: arg };
   if (fs.existsSync(path.join(arg, 'skin.css'))) return { name: path.basename(arg), dir: arg, cssFile: path.join(arg, 'skin.css') };
   const all = themeDirs();
-  const found = all.filter((t) => t.name === arg).sort((a, b) => Number(a.user) - Number(b.user)).pop();
+  const found = all.find((t) => t.name === arg); // themeDirs already dedupes by precedence
   if (found) return { ...found, cssFile: path.join(found.dir, 'skin.css') };
   fail(`Theme "${arg}" not found. Available: ${all.map((t) => t.name).join(', ') || '(none)'}`);
 }

@@ -27,20 +27,25 @@ function RUNTIME() {
   const P = window.__codexSkin;
   const SIG = P.sig;
 
-  // ---- CodexSkin helper API (stable across ticks) ----
-  if (!window.CodexSkin) {
+  // ---- CodexSkin helper API (versioned; hot-swapped when API_V changes) ----
+  const API_V = '2';
+  if (!window.CodexSkin || window.CodexSkin._v !== API_V) {
+    const hadOld = !!window.CodexSkin;
     const registry = new Map();
     const readyWaiters = [];
     function ensureMount(id) {
       const spec = registry.get(id);
       if (!spec) return null;
+      // resolve the anchor FIRST: a mount whose anchor is gone must unmount
+      // (e.g. the hero is anchored to the home greeting — on task/work pages
+      // the anchor disappears and the hero must not fall back into the way).
+      const parent = typeof spec.parent === 'function' ? spec.parent() : spec.parent;
       let el = document.querySelector('[data-codex-skin-id="' + id + '"]');
+      if (!parent) { if (el) el.remove(); return null; }
       if (el && el.isConnected) {
         if (spec.update) { try { spec.update(el); } catch (e) {} }
         return el;
       }
-      const parent = typeof spec.parent === 'function' ? spec.parent() : spec.parent;
-      if (!parent) return null;
       el = spec.factory();
       if (!el) return null;
       el.setAttribute('data-codex-skin-id', id);
@@ -58,20 +63,18 @@ function RUNTIME() {
       return spec;
     }
     window.CodexSkin = {
+      _v: API_V,
       asset(name) { return (window.__codexSkin.assets || {})[name] || ''; },
       // low-level: mount({ id, parent, factory|html, prepend, update }) — idempotent, self-healing
       mount(spec) { registry.set(spec.id, normalize(spec)); return ensureMount(spec.id); },
       // ---- immersive presets (author-friendly; anchors handled for you) ----
-      // full-width hero banner — sits above the home empty-state greeting when
-      // present, otherwise at the top of the main content area
+      // full-width hero banner — HOME ONLY: anchored above the empty-state
+      // greeting, auto-unmounts on task/work pages so it never covers real work.
+      // A theme that truly wants it elsewhere can pass its own {parent} in opts.
       hero(html, opts = {}) {
         return this.mount({
           id: 'hero', prepend: true, html,
-          parent: () => {
-            const h = document.querySelector('.heading-xl');
-            if (h && h.parentElement) return h.parentElement;
-            return document.querySelector('.app-shell-main-content-frame') || document.querySelector('main.main-surface') || document.querySelector('main');
-          },
+          parent: () => document.querySelector('.heading-xl')?.parentElement || null,
           ...opts,
         });
       },
@@ -91,6 +94,9 @@ function RUNTIME() {
       },
       _reset() { registry.clear(); readyWaiters.length = 0; },
     };
+    // API upgraded under a live theme: force runThemeJsNow() to tear down the
+    // old skin DOM and re-register everything into the fresh registry.
+    if (hadOld && window.__codexSkinJsSig !== undefined) window.__codexSkinJsSig = 'stale-api';
   }
 
   // ---- style application (reads live window.__codexSkin, safe from any tick) ----

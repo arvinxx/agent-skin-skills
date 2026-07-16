@@ -11,17 +11,78 @@
   meta.json   # 可选 — { "name": "...", "description": "..." }
 ```
 
-用户自定义主题放 `~/.codex/skins/themes/<name>/`（与内置主题同名时优先生效）。
+主题目录三处，同名时后者优先：
+
+1. `<skill>/themes/` — 内置示例（随仓库分发，不得含版权素材）；
+2. `~/agent-skins/themes/` — **定制主题默认放这**（git 之外，可含用户自备照片；根目录可用 `AGENT_SKINS_DIR` 覆盖）；
+3. `~/.codex/skins/themes/` — 本机临时覆盖。
 
 > **注入方式（无损）**：主题由常驻守护进程通过 CDP 注入，**不改 app.asar、不破坏签名**。
 > skin.js 在页面里运行、自愈、可实时切换。`grand-line` 是完整的沉浸式范例，照着改最快。
 
-## 两个层次：配色 vs 沉浸式全皮肤
+## 类型决定设计（动手前先和用户对齐类型）
 
-- **配色**（sakura/portal/…）：只覆盖 design token，UI 变色。
-- **沉浸式**（grand-line）：在配色之上，用 SVG 素材 + `CodexSkin` 挂载 **海报 hero banner、
-  背景插画、顶部品牌标识、限定徽章、吉祥物/贴纸** —— 这才是用户想要的"全主题皮肤"沉浸感。
-  用户说"海贼王/某明星/某 IP 风"时，做沉浸式；用**原创风格化 SVG** 再现氛围，别用版权素材。
+同样是"沉浸式"，三种类型的配方完全不同——先判断类型再设计，判断错 = 返工：
+
+### 真人/明星 → 照片为王，突出人物表现力（范例：`~/agent-skins/themes/xiwei`）
+- **必须用真人高清照片**做主视觉，卡通/插画替身会被用户否掉；SVG 只做底纹（绒面噪点、钻光、珍珠、光晕），不画人。
+- 照片出现的位置（**只这几处**）：① **hero 海报**——照片占右侧 40–47%、`background-position` 对准脸部，
+  照片一侧用 `mask-image: linear-gradient(90deg, transparent 0, #000 30%)` 渐隐融进同色底
+  （底色从照片背景采样，拼接处即无缝）；左侧字标 + 胶囊标签；
+  ② **全窗写真水印**——fixed 右下、`radial-gradient` mask 渐隐、opacity .10–.16，杂志水印感；
+  ③ **画廊预览卡**——`meta.json` 的 `preview` 直接指向照片。
+- ⚠️ **角落贴纸不要放人头**：曾经的配方「圆形照片头像徽章」（裁脸 + `border-radius:50%`）被用户
+  否掉——特写脸浮在同一人物的全窗水印上"太诡异"。角落贴纸改用**主题物件**（原创 SVG：
+  旋转黑胶、运球篮球、麦克风、星光等，见 `~/agent-skins/themes/jntm` 的黑胶+篮球组合）。
+- 配色从照片采样：底色、强调色、点缀色（如唇色做 `--color-border-focus`）。
+- 素材来源：用户提供优先；聊天贴图从 transcript 提取（见下节）；用户没素材时
+  **Wikimedia Commons 常有明星的 CC 授权活动照**（见下节 API 用法），不必卡住等素材。
+  个人使用没问题，但提醒用户别推进公开仓库（CC 图注意署名要求）。
+
+### 动漫/IP → 场景为王，背景 + 角色元素铺满氛围（范例：`grand-line`）
+- **全窗背景插画**浓度更高（opacity .15–.25），画 IP 的标志性场景蒙太奇（如骷髅旗+海浪+罗盘）；
+- hero 做**场景海报**（环境+载具+天空渐变），叠字标和限定徽章；
+- 贴纸可以多：角色剪影、道具（罗盘/徽章/吉祥物），带轻动画；
+- 用户提供壁纸/官图则直接用（个人使用）；要进 skill 仓库则**原创风格化 SVG** 呼应氛围，不打包版权图；
+- 配色取 IP 代表色（海贼王=海蓝+夕阳橙；EVA=紫绿……）。
+
+### 抽象/写意 → 克制为王，配色即主体（范例：`sakura` / `portal` / `sunny`）
+- 主体就是两族 token 的配色系统 + `body` 渐变底；
+- 装饰至多一两处：微纹理、飘落粒子、角落小图形，opacity 压低；**不放** hero 大海报，全窗水印极淡或不用；
+- 动画宁少勿多，尊重 `prefers-reduced-motion`。
+
+## 素材获取：用户贴在聊天里的图片
+
+用户直接贴进对话的图片不落盘，但保存在会话 transcript 里，可这样提取：
+
+```js
+// ~/.claude/projects/<project-slug>/<sessionId>.jsonl（找最新的 .jsonl）
+// message.content[] 里 type=="image" 的项：source.data 是 base64，source.media_type 是 MIME
+const lines = fs.readFileSync(jsonl, "utf8").split("\n").filter(Boolean);
+for (const line of lines) {
+  const content = JSON.parse(line)?.message?.content;
+  if (!Array.isArray(content)) continue;
+  for (const c of content)
+    if (c.type === "image" && c.source?.data)
+      fs.writeFileSync(out, Buffer.from(c.source.data, "base64"));
+}
+```
+
+提取后放进主题 `assets/`（jpg/png/webp 均可），`asset:` 引用时自动内联 data URI。
+
+## 素材获取：Wikimedia Commons 找 CC 授权真人照
+
+用户没提供照片时（真人/明星主题），Wikimedia Commons 常有明星出席活动的 CC 授权照片，
+可直接下载使用（个人主题；注意 CC BY 需署名，主题目录别推公开仓库）：
+
+```bash
+# 搜文件（srnamespace=6 = File: 命名空间）
+curl -s "https://commons.wikimedia.org/w/api.php?action=query&list=search&srsearch=<明星名>&srnamespace=6&srlimit=30&format=json"
+# 拿尺寸/缩略图 URL/license（iiurlwidth 生成合适宽度的缩略图，900px 足够）
+curl -s "https://commons.wikimedia.org/w/api.php?action=query&titles=File:<文件名>&prop=imageinfo&iiprop=url%7Csize%7Cextmetadata&iiurlwidth=900&format=json"
+```
+
+下载几张候选**先看图再选**（构图/脸部朝向决定 hero 裁剪效果），选定后放进 `assets/`。
 
 ## 核心机制：覆盖语义 Design Token
 
@@ -99,7 +160,9 @@ skin.js 在页面里执行，拿到全局 `CodexSkin`。所有挂载都是**幂�
 tick 一次，React 把节点删了会自动补回），所以直接声明式挂载即可，不用自己管生命周期：
 
 ```js
-// 海报 hero banner —— 自动落在首页大标题上方（无标题时落主内容区顶部）
+// 海报 hero banner —— 只在首页空状态出现（锚在大标题上方）；
+// 进入任务/工作页锚点消失，hero 自动卸载，绝不遮挡干活的界面。
+// 确实想挂别处的主题可自带 opts.parent 覆盖锚点。
 CodexSkin.hero(`<div class="cs-hero">…</div>`);
 
 // 顶部中央品牌标识（标题栏）
@@ -135,12 +198,14 @@ CodexSkin.mount({ id:'x', parent:()=>document.querySelector('…'), prepend:true
 
 ## 素材：手写 SVG 或用户自备图片
 
-- **默认手写原创 SVG**：本环境无栅格图像生成工具，且不能打包版权素材。矢量、离线、清晰、
-  体积小。范例：grand-line 的 `hero.svg`/`crew.svg`/`compass.svg`、meadow 的 `cow.svg`/`grass.svg`。
-- **用户提供真图时**（明星海报、动漫壁纸等用户自有素材）：直接丢进
-  `~/.codex/skins/themes/<名>/assets/`（jpg/png/webp 都行），CSS 用 `url("asset:xx.jpg")`、
+- **手写原创 SVG 做底纹/装饰**：本环境无栅格图像生成工具，skill 仓库内也不能打包版权素材。
+  矢量、离线、清晰、体积小。范例：grand-line 的 `hero.svg`/`crew.svg`/`compass.svg`、
+  meadow 的 `cow.svg`/`grass.svg`、xiwei 的 `hero.svg`（绒面+钻光+珍珠底纹）。
+- **用户提供真图时**（明星写真、动漫壁纸等）：直接丢进
+  `~/agent-skins/themes/<名>/assets/`（jpg/png/webp 都行），CSS 用 `url("asset:xx.jpg")`、
   JS 用 `CodexSkin.asset('xx.jpg')`，应用时自动内联 data URI；几 MB 的图也没问题。
-  也可以直接引用 `https:` 图片 URL（CSP 允许，但离线会挂）。
+  也可以直接引用 `https:` 图片 URL（CSP 允许，但离线会挂）。真人类主题**必须**走这条路，
+  不要用插画替身（见「类型决定设计」）。
 
 ## 主题预览卡（画廊弹窗用）
 
@@ -167,6 +232,14 @@ const t = (await (await fetch('http://127.0.0.1:9333/json')).json()).find(x=>x.t
 const ws = new WebSocket(t.webSocketDebuggerUrl); /* …连上后… */
 // Page.enable 然后 Page.captureScreenshot({format:'png',fromSurface:true})，把 result.data(base64) 写成 png
 ```
+
+> ⚠️ **窗口隐藏/最小化时 `Page.captureScreenshot` 会无限挂起**（合成器不出帧；
+> `Runtime.evaluate` 此时仍正常，所以不是 renderer 卡死）。先查
+> `Runtime.evaluate("document.visibilityState")`——若为 `"hidden"`，`open -a ChatGPT`
+> 激活窗口等 2 秒再截。快速 CDP 脚本一律加 `setTimeout` 超时兜底，别裸等。
+> 锁屏不影响（锁屏时窗口仍是 visible，能正常截）。
+
+截完可用 PIL 裁局部放大自查细节（头像裁剪、贴纸遮挡这类问题全图看不出来）。
 
 ## 设计建议
 1. 先定 3 个锚点色：画布底色、强调色、正文色，其余 token 按透明度派生。

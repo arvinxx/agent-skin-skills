@@ -36,29 +36,50 @@ node <root>/scripts/codex-skin.mjs install         # 安装 LaunchAgent：登录
 node <root>/scripts/codex-skin.mjs uninstall       # 卸载 LaunchAgent
 ```
 
+**主题目录（同名时后者优先）**：
+1. `<root>/themes/` — 内置示例主题（随 skill 仓库分发）；
+2. `~/agent-skins/themes/` — **定制主题的默认归宿**（新做的主题一律放这，在 git 仓库外，可含用户自备照片等个人素材；`AGENT_SKINS_DIR` 可改根目录）；
+3. `~/.codex/skins/themes/` — 本机临时覆盖。
+
 内置主题：
-- `grand-line` 🏴‍☠️ **沉浸式旗舰**：海报 hero banner（夕阳海面+海贼船+字标+限定徽章）+ **全窗骷髅旗冒险蒙太奇背景** + 顶部品牌标识 + 罗盘。
+- `grand-line` 🏴‍☠️ **沉浸式旗舰**（动漫/IP 类范例）：海报 hero banner（夕阳海面+海贼船+字标+限定徽章）+ **全窗骷髅旗冒险蒙太奇背景** + 顶部品牌标识 + 罗盘。
 - `meadow` 🐄 **沉浸式**：大奶牛吉祥物 + 手绘草地 + 散步小牛。
-- `sakura` 🌸 / `portal` 🛸 / `sunny` ☀️：配色系主题（含轻量装饰）。
+- `sakura` 🌸 / `portal` 🛸 / `sunny` ☀️：配色系主题（含轻量装饰，抽象/写意类范例）。
+
+定制主题范例（在 `~/agent-skins/themes/`）：
+- `xiwei` ✨ **真人/明星类范例**（田曦薇）：真人写真海报 hero（照片左缘 mask 渐隐融入同色绒底 + 字标）+ 全窗写真水印，照片为用户自备素材。
+- `jntm` 🏀 **真人/明星（梗向）范例**（鸡你太美）：同上配方 + 梗元素原创 SVG 底纹（篮球/音符/麦克风蒙太奇）+ 角落物件贴纸（旋转黑胶 + 运球篮球），照片来自 Wikimedia Commons（CC 授权）。
+- ⚠️ 角落贴纸**不要放裁脸圆形头像**（浮在人物水印上显诡异，已被用户否掉）——用主题物件；人物照片只出现在 hero 海报与全窗水印。
 
 ## 工作流
 
 ### 换一个已有主题
 `apply <名字>`。若守护进程已在运行，是**实时切换**（不重启）；否则会带端口启动/重启 Codex 并注入。
 
-### 做一个"沉浸式"新主题（明星 / IP / 卡通风）
-用户真正想要的是**沉浸感**（大图 banner、背景插画、品牌文字、吉祥物），不是只换颜色。步骤：
-1. **先读 `references/theme-authoring.md`**（token 清单、`CodexSkin` 沉浸式 API、CSP、锚点）。
-2. 在 `~/.codex/skins/themes/<新名>/` 建：
-   - `skin.css`：覆盖两族 design token + 定义 `.cs-hero` 等视觉层的样式；
-   - `skin.js`：用 `CodexSkin.hero(html)` / `CodexSkin.brand(html)` / `CodexSkin.sticker(id,html)` 挂载海报/品牌/贴纸；
-   - `assets/`：图片素材。**优先手写原创 SVG**；用户提供真图（自有海报/壁纸）时直接放进来
-     （jpg/png/webp 均可），用 `url("asset:x.jpg")` / `CodexSkin.asset("x.jpg")` 引用，自动内联 data URI 绕过 CSP。
-   - `preview.svg`：画廊弹窗里的预览卡（可选，无则回退 emoji 卡）。
-   - 参考内置 `grand-line`（全窗背景蒙太奇 + hero 海报）和 `meadow`（大吉祥物）——两个完整沉浸式范例。
-3. `apply <新名>` 实时预览；用 `references/theme-authoring.md` 里的 CDP 截图法自查效果并迭代。
+### 定制一个新主题：标准生产流程
 
-> 版权提示：不要打包明星照片/动漫等受版权素材。要"某明星/某 IP 风"时，用**原创风格化 SVG**再现氛围（如 grand-line 用原创海贼冒险插画呼应海贼王）。
+**第 0 步 · 需求对齐（必须，先问再做）**。不同类型的设计思路完全不同，类型判断错 = 整个返工。动手前和用户对齐这几件事（说得模糊就问，别自行猜测开工）：
+
+1. **类型三选一**（决定后面所有设计决策）：
+   - **真人/明星** — 以高清照片为主视觉，处处突出人物表现力；**必须**拿到真人照片，绝不用卡通/插画替身。
+   - **动漫/IP** — 场景感优先：背景插画铺满氛围 + 角色/道具元素点缀。
+   - **抽象/写意** — 克制：以配色和微纹理为主，装饰宁少勿多。
+2. **素材**：用户有没有照片/壁纸/海报？聊天里贴的图不落盘，但可从会话记录提取（方法见 `references/theme-authoring.md`）。真人类用户没给素材时，先试 Wikimedia Commons 的 CC 授权活动照（API 用法见同文件），找不到再开口要。
+3. **色彩锚点**：主色/氛围词，或直接从素材采样。
+4. **沉浸浓度**：hero 海报、全窗水印、贴纸/吉祥物，各要不要。
+5. **主题名**。
+
+**第 1 步 · 读参考**：`references/theme-authoring.md`（token 清单、`CodexSkin` API、CSP、**「类型决定设计」三套配方**）。
+
+**第 2 步 · 建目录**：`~/agent-skins/themes/<新名>/`（定制主题一律放这，不进 skill 仓库——个人素材不应落入 git）。结构：`skin.css`（两族 token + 视觉层样式）+ `skin.js`（`CodexSkin.hero/brand/sticker` 挂载）+ `assets/` + `preview.svg|png`（可选，画廊卡片）。
+
+**第 3 步 · 按类型配方实现**：照 `references/theme-authoring.md` 的对应配方做；范例——真人类 `~/agent-skins/themes/xiwei`、动漫/IP 类 `grand-line`、抽象类 `sakura`/`portal`。
+
+**第 4 步 · 截图迭代（必须至少一轮）**：`apply <新名>` 实时预览，用 CDP 截图法自查——裁切、构图、透明度这类问题只有看渲染结果才能发现，逐项修到位。
+
+**第 5 步 · 交付**：告诉用户当前已生效、如何在 App 内一键切换（🎨 画廊）、如何恢复（`revert`）。
+
+> 版权提示：**skill 仓库里的内置主题**不得打包明星照片/动漫截图等受版权素材（用原创风格化 SVG 呼应氛围）；用户自备真图做**个人定制主题**没问题——放 `~/agent-skins/themes/`（git 之外），提醒用户别把它推到公开仓库即可。
 
 ### 恢复原样
 `revert`（或 `stop`）——停止注入、移除皮肤。App 与官方签名从未被改动。
