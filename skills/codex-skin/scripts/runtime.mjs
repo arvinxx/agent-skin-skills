@@ -15,6 +15,14 @@
 import crypto from 'node:crypto';
 
 // The runtime function, stringified and shipped to the renderer.
+//
+// CSP nuance that shapes the structure below: the page has no 'unsafe-eval',
+// but code evaluated through CDP (Runtime.evaluate) is exempt. So theme JS
+// (`new Function`) MUST run during this direct evaluation — never from the
+// keep-alive timer (a timer task is normal page context and eval is blocked).
+// The timer only maintains styles/mounts, and it dispatches through
+// window.__codexSkinFns so each re-injection swaps in fresh closures (no
+// stale-signature flip-flops from old timers).
 function RUNTIME() {
   const P = window.__codexSkin;
   const SIG = P.sig;
@@ -85,27 +93,29 @@ function RUNTIME() {
     };
   }
 
-  // ---- style application ----
+  // ---- style application (reads live window.__codexSkin, safe from any tick) ----
   function ensureStyle() {
+    const D = window.__codexSkin;
     let s = document.getElementById('codex-skin-css');
     if (!s) {
       s = document.createElement('style');
       s.id = 'codex-skin-css';
       (document.head || document.documentElement).appendChild(s);
     }
-    if (s.getAttribute('data-sig') !== SIG || s.textContent !== window.__codexSkin.css) {
-      s.textContent = window.__codexSkin.css;
-      s.setAttribute('data-sig', SIG);
+    if (s.getAttribute('data-sig') !== D.sig || s.textContent !== D.css) {
+      s.textContent = D.css;
+      s.setAttribute('data-sig', D.sig);
     }
     // keep it last in <head> so it wins the cascade
     const head = document.head;
     if (head && s.parentNode === head && head.lastElementChild !== s) head.appendChild(s);
-    if (window.__codexSkin.name) document.documentElement.setAttribute('data-codex-skin', window.__codexSkin.name);
+    if (D.name) document.documentElement.setAttribute('data-codex-skin', D.name);
     else document.documentElement.removeAttribute('data-codex-skin');
   }
 
-  // ---- theme JS (runs once per signature; tears down old skin DOM on switch) ----
-  function runThemeJs() {
+  // ---- theme JS: ONLY from this direct CDP evaluation (eval is CSP-blocked in
+  // timer context). Runs once per signature; tears down old skin DOM on switch.
+  function runThemeJsNow() {
     if (window.__codexSkinJsSig === SIG) return;
     if (window.__codexSkinJsSig !== undefined) {
       document.querySelectorAll('[data-codex-skin-id]').forEach((n) => n.remove());
@@ -204,21 +214,26 @@ function RUNTIME() {
     }
   }
 
+  // publish fresh closures; the (single) timer/observer dispatch through this
+  // indirection, so every re-injection replaces what they run — old evaluations
+  // can never fight the current theme with a stale signature.
+  window.__codexSkinFns = {
+    tick() { ensureStyle(); ensureSwitcher(); window.CodexSkin._tick(); },
+  };
+
   ensureStyle();
-  runThemeJs();
+  runThemeJsNow();
   ensureSwitcher();
   window.CodexSkin._tick();
 
   if (!window.__codexSkinTimer) {
     window.__codexSkinTimer = setInterval(() => {
-      ensureStyle();
-      runThemeJs();
-      ensureSwitcher();
-      window.CodexSkin._tick();
+      try { window.__codexSkinFns.tick(); } catch (e) {}
     }, 1000);
     try {
-      new MutationObserver(() => { ensureStyle(); window.CodexSkin._tick(); })
-        .observe(document.documentElement, { childList: true, subtree: true });
+      new MutationObserver(() => {
+        try { window.__codexSkinFns.tick(); } catch (e) {}
+      }).observe(document.documentElement, { childList: true, subtree: true });
     } catch (e) {}
   }
 }

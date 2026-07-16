@@ -14,6 +14,7 @@
 // Run: node daemon.mjs   (foreground; the CLI spawns it detached)
 
 import fs from 'node:fs';
+import { execSync } from 'node:child_process';
 import {
   DEFAULT_PORT, ACTIVE_FILE, DAEMON_PID_FILE, SKIN_HOME,
   appInfo, isRunning, quitApp, launchWithPort, probePort, resolveTheme, buildPayload,
@@ -105,16 +106,16 @@ async function pageTargets() {
   } catch { return []; }
 }
 
-// in-app switcher clicked → persist + live-push
-async function onSessionEvent(_s, method, params) {
+// in-app switcher clicked → persist only; the active.json watcher does the
+// single push (avoids double-evaluating the bootstrap in quick succession,
+// which is gentler on the renderer's inspector)
+function onSessionEvent(_s, method, params) {
   if (method !== 'Runtime.bindingCalled' || params?.name !== BINDING) return;
   let req = {};
   try { req = JSON.parse(params.payload || '{}'); } catch { /* ignore */ }
   const name = req.theme || null;
   logline(`switcher: ${themeName} -> ${name || '(none)'}`);
   writeJson(ACTIVE_FILE, { theme: name, at: new Date().toISOString() });
-  loadPayload();
-  await pushToAll();
 }
 
 async function injectSession(s) {
@@ -153,9 +154,22 @@ async function sweepTargets() {
   }
 }
 
+// While the display sleeps, macOS may suspend the renderer entirely — CDP goes
+// quiet but recovers on wake. Don't count that as a wedge.
+function displayAwake() {
+  try {
+    const out = execSync(
+      `python3 -c "import Quartz,sys;sys.stdout.write(str(Quartz.CGDisplayIsAsleep(Quartz.CGMainDisplayID())))"`,
+      { encoding: 'utf8', timeout: 4000 },
+    ).trim();
+    return out === '0';
+  } catch { return true; } // if unsure, assume awake
+}
+
 // Renderers can wedge (e.g. App Nap suspension gone wrong): the target still
 // lists in /json but never answers CDP commands. Ping periodically; if nothing
-// has answered for 90s while the app claims to be up, relaunch it once.
+// has answered for 90s while the app claims to be up (and the display is on),
+// relaunch it once.
 async function healthCheck() {
   let anyOk = false;
   for (const s of sessions.values()) {
@@ -164,6 +178,7 @@ async function healthCheck() {
     catch { /* unresponsive */ }
   }
   if (anyOk || sessions.size === 0) { if (anyOk) lastHealthyAt = Date.now(); return; }
+  if (!displayAwake()) { lastHealthyAt = Date.now(); return; } // suspended, not wedged
   const wedgedFor = Date.now() - lastHealthyAt;
   if (wedgedFor > 90_000 && Date.now() - lastWedgeRestartAt > 10 * 60_000 && isRunning(INFO)) {
     logline(`renderer unresponsive for ${Math.round(wedgedFor / 1000)}s — relaunching Codex`);

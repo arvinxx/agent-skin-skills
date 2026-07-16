@@ -1,5 +1,2 @@
-// a cow wandering along the grass
-const cow = document.createElement("div");
-cow.className = "meadow-cow";
-cow.textContent = "🐄";
-document.body.appendChild(cow);
+// a cow wandering along the grass (registry-mounted so theme switches clean up)
+CodexSkin.sticker('cow', '<div class="meadow-cow">🐄</div>');
