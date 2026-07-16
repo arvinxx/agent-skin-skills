@@ -4,38 +4,43 @@
 // Responsibilities:
 //   1. Keep Codex running WITH the CDP debug port (relaunch once if it was
 //      opened without it), so injection is always possible.
-//   2. Inject the active theme into every page target, self-healing across
-//      React re-renders, and re-inject when targets change (reload/new window).
+//   2. Inject the active theme (and the in-app 🎨 switcher) into every page
+//      target, self-healing across React re-renders, and re-inject when
+//      targets change (reload/new window).
 //   3. Live-switch themes when active.json changes — no restart, no reload.
+//   4. Handle the in-app switcher: the page calls the CDP binding
+//      `__codexSkinSwitch({theme})`; the daemon persists + pushes it.
 //
 // Run: node daemon.mjs   (foreground; the CLI spawns it detached)
 
 import fs from 'node:fs';
 import {
-  DEFAULT_PORT, ACTIVE_FILE, STATE_FILE, DAEMON_PID_FILE, DAEMON_LOG_FILE, SKIN_HOME,
+  DEFAULT_PORT, ACTIVE_FILE, DAEMON_PID_FILE, SKIN_HOME,
   appInfo, isRunning, quitApp, launchWithPort, probePort, resolveTheme, buildPayload,
-  readJson, ensureHome,
+  listThemesWithMeta, readJson, writeJson, ensureHome,
 } from './shared.mjs';
 import { buildBootstrap } from './runtime.mjs';
 
 const PORT = DEFAULT_PORT;
 const INFO = appInfo();
+const BINDING = '__codexSkinSwitch';
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const now = () => new Date().toISOString().slice(11, 19);
-// The CLI/LaunchAgent redirect our stdout to DAEMON_LOG_FILE, so just write there.
+// The CLI/LaunchAgent redirect our stdout to the log file, so just write there.
 function logline(m) { process.stdout.write(`${now()} ${m}\n`); }
 
 // --------------------------------------------------------------------------
 // minimal CDP session (one WebSocket per page target)
 // --------------------------------------------------------------------------
 class Session {
-  constructor(target) {
+  constructor(target, onEvent) {
     this.target = target;
     this.id = target.id;
+    this.onEvent = onEvent;
     this.ws = null;
     this.msgId = 0;
     this.pending = new Map();
-    this.injectScriptId = null;
+    this.primed = false; // Page/Runtime domains + binding installed
     this.alive = false;
   }
   connect() {
@@ -51,6 +56,8 @@ class Session {
           const { resolve, reject } = this.pending.get(d.id);
           this.pending.delete(d.id);
           d.error ? reject(new Error(d.error.message)) : resolve(d.result);
+        } else if (d.method) {
+          try { this.onEvent?.(this, d.method, d.params); } catch { /* ignore */ }
         }
       };
     });
@@ -72,24 +79,23 @@ class Session {
 // state
 // --------------------------------------------------------------------------
 const sessions = new Map(); // target.id -> Session
-let bootstrap = '';         // current injectable script
+let bootstrap = '';         // current injectable script (theme + switcher)
 let themeName = '(none)';
 let relaunchedForPort = false;
+let lastHealthyAt = Date.now(); // last time any renderer answered an evaluate
+let lastWedgeRestartAt = 0;
 
 function loadPayload() {
-  const active = readJson(ACTIVE_FILE) || readJson(STATE_FILE) || {};
-  const name = active.theme;
-  if (!name) { bootstrap = ''; themeName = '(none)'; return false; }
-  try {
-    const payload = buildPayload(resolveTheme(name));
-    bootstrap = buildBootstrap(payload);
-    themeName = name;
-    return true;
-  } catch (e) {
-    logline(`failed to load theme "${name}": ${e.message}`);
-    bootstrap = ''; themeName = '(none)';
-    return false;
+  const active = readJson(ACTIVE_FILE) || {};
+  const name = active.theme || null;
+  const themes = listThemesWithMeta();
+  let payload = { name: '', css: '', js: '', assets: {} };
+  if (name) {
+    try { payload = buildPayload(resolveTheme(name)); }
+    catch (e) { logline(`failed to load theme "${name}": ${e.message}`); }
   }
+  bootstrap = buildBootstrap(payload, themes);
+  themeName = payload.name || '(none)';
 }
 
 async function pageTargets() {
@@ -99,17 +105,27 @@ async function pageTargets() {
   } catch { return []; }
 }
 
+// in-app switcher clicked → persist + live-push
+async function onSessionEvent(_s, method, params) {
+  if (method !== 'Runtime.bindingCalled' || params?.name !== BINDING) return;
+  let req = {};
+  try { req = JSON.parse(params.payload || '{}'); } catch { /* ignore */ }
+  const name = req.theme || null;
+  logline(`switcher: ${themeName} -> ${name || '(none)'}`);
+  writeJson(ACTIVE_FILE, { theme: name, at: new Date().toISOString() });
+  loadPayload();
+  await pushToAll();
+}
+
 async function injectSession(s) {
-  if (!bootstrap) return;
-  // persist across the app's own full reloads...
-  try {
-    if (s.injectScriptId == null) {
-      await s.send('Page.enable');
-      const res = await s.send('Page.addScriptToEvaluateOnNewDocument', { source: bootstrap });
-      s.injectScriptId = res?.identifier ?? 'set';
-    }
-  } catch (e) { /* Page domain optional */ }
-  // ...and apply to the currently-loaded document now.
+  if (!s.primed) {
+    try { await s.send('Runtime.enable'); } catch { /* ignore */ }
+    try { await s.send('Runtime.addBinding', { name: BINDING }); } catch { /* may exist */ }
+    // best-effort persistence across the app's own reloads (flaky on app://,
+    // the sweep loop below is the real safety net)
+    try { await s.send('Page.enable'); await s.send('Page.addScriptToEvaluateOnNewDocument', { source: bootstrap }); } catch { /* optional */ }
+    s.primed = true;
+  }
   await s.send('Runtime.evaluate', { expression: bootstrap, awaitPromise: false, returnByValue: false });
 }
 
@@ -121,34 +137,51 @@ async function sweepTargets() {
     let s = sessions.get(t.id);
     if (s && s.alive) continue;
     if (s) { s.close(); sessions.delete(t.id); }
-    s = new Session(t);
+    s = new Session(t, onSessionEvent);
     try {
       await s.connect();
       await injectSession(s);
       sessions.set(t.id, s);
+      lastHealthyAt = Date.now();
       logline(`injected "${themeName}" into target ${t.id.slice(0, 8)}`);
     } catch (e) {
       s.close();
     }
   }
-  // prune sessions whose target vanished
   for (const [id, s] of sessions) {
     if (!seen.has(id)) { s.close(); sessions.delete(id); }
   }
 }
 
-// push a (possibly new) theme to all live sessions without reloading the page
+// Renderers can wedge (e.g. App Nap suspension gone wrong): the target still
+// lists in /json but never answers CDP commands. Ping periodically; if nothing
+// has answered for 90s while the app claims to be up, relaunch it once.
+async function healthCheck() {
+  let anyOk = false;
+  for (const s of sessions.values()) {
+    if (!s.alive) continue;
+    try { await s.send('Runtime.evaluate', { expression: '1', returnByValue: true }); anyOk = true; }
+    catch { /* unresponsive */ }
+  }
+  if (anyOk || sessions.size === 0) { if (anyOk) lastHealthyAt = Date.now(); return; }
+  const wedgedFor = Date.now() - lastHealthyAt;
+  if (wedgedFor > 90_000 && Date.now() - lastWedgeRestartAt > 10 * 60_000 && isRunning(INFO)) {
+    logline(`renderer unresponsive for ${Math.round(wedgedFor / 1000)}s — relaunching Codex`);
+    lastWedgeRestartAt = Date.now();
+    lastHealthyAt = Date.now();
+    for (const [id, s] of sessions) { s.close(); sessions.delete(id); }
+    quitApp(INFO, { hard: true });
+    await sleep(800);
+    launchWithPort(INFO, PORT);
+  }
+}
+
+// push the current bootstrap to all live sessions without reloading anything
 async function pushToAll() {
   for (const s of sessions.values()) {
     if (!s.alive) continue;
-    try {
-      // refresh the doc-start script too
-      if (s.injectScriptId != null && s.injectScriptId !== 'set') {
-        try { await s.send('Page.removeScriptToEvaluateOnNewDocument', { identifier: s.injectScriptId }); } catch {}
-        s.injectScriptId = null;
-      } else { s.injectScriptId = null; }
-      await injectSession(s);
-    } catch (e) { /* will re-inject on next sweep */ }
+    try { await s.send('Runtime.evaluate', { expression: bootstrap, awaitPromise: false, returnByValue: false }); }
+    catch { /* will re-inject on next sweep */ }
   }
 }
 
@@ -158,7 +191,6 @@ async function reconcileApp() {
   const portOpen = await probePort(PORT, 1200);
   if (running && portOpen) { relaunchedForPort = false; return; }
   if (running && !portOpen && !relaunchedForPort) {
-    // opened without our flag → relaunch once with the port (one-time blip)
     logline('Codex running without debug port — relaunching with it once');
     relaunchedForPort = true;
     quitApp(INFO);
@@ -178,19 +210,18 @@ async function main() {
   loadPayload();
   logline(`daemon up (pid ${process.pid}, port ${PORT}, theme "${themeName}")`);
 
-  // live theme switching: watch active.json
+  // live theme switching from the CLI: watch active.json
   let debounce = null;
   try {
     fs.watch(SKIN_HOME, (_ev, file) => {
       if (file !== 'active.json') return;
       clearTimeout(debounce);
       debounce = setTimeout(async () => {
-        const prev = themeName;
-        if (loadPayload() && themeName !== prev) {
-          logline(`theme changed: ${prev} -> ${themeName} (live)`);
+        const prev = bootstrap;
+        loadPayload();
+        if (bootstrap !== prev) {
+          logline(`theme now "${themeName}" (live)`);
           await pushToAll();
-        } else if (themeName !== prev) {
-          logline(`theme cleared`);
         }
       }, 150);
     });
@@ -201,6 +232,7 @@ async function main() {
     try {
       if (tick % 2 === 0) await reconcileApp(); // every ~1.4s
       if (await probePort(PORT, 800)) await sweepTargets();
+      if (tick % 12 === 0) await healthCheck(); // every ~8.4s
     } catch (e) { logline(`loop error: ${e.message}`); }
     tick++;
     await sleep(700);

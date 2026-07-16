@@ -33,7 +33,7 @@ import path from 'node:path';
 import { spawn, execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import {
-  DEFAULT_PORT, SKIN_HOME, STATE_FILE, ACTIVE_FILE, DAEMON_PID_FILE, DAEMON_LOG_FILE,
+  DEFAULT_PORT, ACTIVE_FILE, DAEMON_PID_FILE, DAEMON_LOG_FILE,
   HOME, log, fail, ensureHome, readJson, writeJson,
   appInfo, isRunning, quitApp, launchWithPort, probePort,
   themeDirs, resolveTheme, buildPayload,
@@ -95,7 +95,7 @@ async function evalAllTargets(expression) {
   return n;
 }
 
-const STRIP_JS = `(function(){try{document.getElementById('codex-skin-css')?.remove();document.querySelectorAll('[data-codex-skin-id]').forEach(n=>n.remove());if(window.__codexSkinTimer){clearInterval(window.__codexSkinTimer);window.__codexSkinTimer=null;}window.__codexSkinJsSig=undefined;document.documentElement.removeAttribute('data-codex-skin');}catch(e){}})();`;
+const STRIP_JS = `(function(){try{for(const id of ['codex-skin-css','codex-skin-widget-css','codex-skin-fab','codex-skin-panel'])document.getElementById(id)?.remove();document.querySelectorAll('[data-codex-skin-id]').forEach(n=>n.remove());if(window.__codexSkinTimer){clearInterval(window.__codexSkinTimer);window.__codexSkinTimer=null;}window.__codexSkinJsSig=undefined;document.documentElement.removeAttribute('data-codex-skin');}catch(e){}})();`;
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
@@ -122,9 +122,7 @@ async function ensureCodexWithPort() {
 // --------------------------------------------------------------------------
 function setActive(theme) {
   ensureHome();
-  const info = appInfo();
   writeJson(ACTIVE_FILE, { theme, at: new Date().toISOString() });
-  writeJson(STATE_FILE, { theme, version: info.version, at: new Date().toISOString() });
 }
 
 async function cmdApply(themeArg) {

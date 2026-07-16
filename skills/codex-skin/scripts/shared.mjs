@@ -128,6 +128,15 @@ export function themeDirs() {
   return dirs;
 }
 
+// [{name, description}] for the in-app switcher panel
+export function listThemesWithMeta() {
+  return themeDirs().map((t) => {
+    let description = '';
+    try { description = JSON.parse(fs.readFileSync(path.join(t.dir, 'meta.json'), 'utf8')).description ?? ''; } catch { /* optional */ }
+    return { name: t.name, description };
+  });
+}
+
 export function resolveTheme(arg) {
   if (arg.endsWith('.css') && fs.existsSync(arg)) return { name: path.basename(arg, '.css'), dir: path.dirname(arg), cssFile: arg };
   if (fs.existsSync(path.join(arg, 'skin.css'))) return { name: path.basename(arg), dir: arg, cssFile: path.join(arg, 'skin.css') };

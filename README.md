@@ -29,8 +29,9 @@ Codex 是 Electron 应用。本 skill **不改任何 App 文件**：
 因此：**原始 Apple 签名完整** → 不触发 TCC/钥匙串重新授权；**Codex 自动更新后无需重打补丁**。
 素材（hero 大图、背景插画等）用**原创手写 SVG**，内联为 `data:` URI 绕过 CSP，离线可用。
 
-> 早期的 asar 补丁方案（会破坏签名、每次更新失效）保留在
-> `scripts/codex-skin-asar-legacy.mjs` 仅作参考，默认不使用。
+**App 内一键切换**：右下角注入 🎨 悬浮按钮，点开面板即可在所有主题间一键切换或关闭皮肤
+（页面经 CDP binding 通知守护进程，落盘 `active.json` 并实时推送，无需命令行）。
+守护进程还带假死看门狗：renderer 挂起超过 90 秒自动重启 Codex 恢复。
 
 ### 使用
 
