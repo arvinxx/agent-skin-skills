@@ -129,87 +129,146 @@ function RUNTIME() {
     }
   }
 
-  // ---- in-app theme switcher (🎨 button + panel, bottom-right) ----
+  // ---- in-app theme switcher: 🎨 button opens a gallery modal of theme cards ----
   const WIDGET_CSS = [
     '#codex-skin-fab{position:fixed;right:16px;bottom:16px;z-index:2147483600;width:38px;height:38px;',
     'border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:17px;cursor:pointer;',
     'background:linear-gradient(145deg,#ffffffee,#e8ecf2ee);box-shadow:0 4px 16px -4px #0006,inset 0 0 0 1px #ffffff80;',
     'backdrop-filter:blur(10px);user-select:none;transition:transform .15s ease;}',
     '#codex-skin-fab:hover{transform:scale(1.1);}',
-    '#codex-skin-panel{position:fixed;right:16px;bottom:62px;z-index:2147483600;width:232px;padding:8px;',
-    'border-radius:14px;background:#fffffff2;box-shadow:0 12px 36px -8px #0007,inset 0 0 0 1px #00000014;',
-    'backdrop-filter:blur(16px);font:13px/1.4 -apple-system,sans-serif;color:#1c2733;}',
-    '#codex-skin-panel .csw-title{font-size:11px;font-weight:700;letter-spacing:.08em;opacity:.55;padding:4px 8px 6px;}',
-    '#codex-skin-panel .csw-item{display:flex;align-items:center;gap:8px;padding:7px 8px;border-radius:9px;cursor:pointer;}',
-    '#codex-skin-panel .csw-item:hover{background:#0000000d;}',
-    '#codex-skin-panel .csw-item.on{background:#e8f1fb;}',
-    '#codex-skin-panel .csw-emoji{width:20px;text-align:center;flex:none;}',
-    '#codex-skin-panel .csw-name{font-weight:600;flex:none;}',
-    '#codex-skin-panel .csw-desc{opacity:.55;font-size:11px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}',
-    '#codex-skin-panel .csw-check{margin-left:auto;flex:none;color:#1273b8;font-weight:700;}',
-    '#codex-skin-panel .csw-off{border-top:1px solid #00000012;margin-top:6px;padding-top:8px;opacity:.75;}',
+    // modal overlay + panel
+    '#codex-skin-panel{position:fixed;inset:0;z-index:2147483600;display:flex;align-items:center;justify-content:center;',
+    'background:rgba(13,20,30,.52);backdrop-filter:blur(8px);animation:csw-fade .18s ease;}',
+    '@keyframes csw-fade{from{opacity:0}to{opacity:1}}',
+    '.csw-modal{width:min(760px,88vw);max-height:82vh;overflow:auto;border-radius:22px;padding:22px 22px 18px;',
+    'background:#fbfcfe;box-shadow:0 30px 80px -20px #000a,inset 0 0 0 1px #ffffff40;',
+    'font:13px/1.45 -apple-system,sans-serif;color:#1c2733;animation:csw-pop .2s ease;}',
+    '@keyframes csw-pop{from{transform:scale(.96);opacity:0}to{transform:scale(1);opacity:1}}',
+    '.csw-head{display:flex;align-items:baseline;gap:10px;margin:2px 6px 16px;}',
+    '.csw-head .t{font-size:19px;font-weight:800;letter-spacing:.02em;}',
+    '.csw-head .s{font-size:11px;font-weight:700;letter-spacing:.22em;opacity:.4;}',
+    '.csw-head .x{margin-left:auto;width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;',
+    'cursor:pointer;background:#00000009;font-size:13px;}.csw-head .x:hover{background:#00000014;}',
+    '.csw-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(212px,1fr));gap:14px;}',
+    '.csw-card{position:relative;height:128px;border-radius:16px;overflow:hidden;cursor:pointer;',
+    'background:linear-gradient(145deg,#e8ecf2,#d7dde6);box-shadow:0 2px 10px -4px #0004,inset 0 0 0 1px #00000010;',
+    'transition:transform .16s ease,box-shadow .16s ease;}',
+    '.csw-card:hover{transform:translateY(-3px) scale(1.015);box-shadow:0 14px 30px -12px #0007;}',
+    '.csw-card.on{outline:3px solid #1273b8;outline-offset:1px;}',
+    '.csw-card .bg{position:absolute;inset:0;background-size:cover;background-position:center;}',
+    '.csw-card .em{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:44px;}',
+    '.csw-card .info{position:absolute;left:0;right:0;bottom:0;padding:22px 12px 9px;',
+    'background:linear-gradient(180deg,transparent,#000000b0);color:#fff;}',
+    '.csw-card .info .n{font-weight:800;font-size:14px;letter-spacing:.02em;}',
+    '.csw-card .info .d{font-size:11px;opacity:.85;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}',
+    '.csw-card .tick{position:absolute;right:9px;top:9px;width:24px;height:24px;border-radius:50%;',
+    'background:#1273b8;color:#fff;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:800;',
+    'box-shadow:0 2px 8px -2px #0008;}',
+    '.csw-card.off{background:repeating-linear-gradient(45deg,#f2f4f7,#f2f4f7 10px,#e9edf2 10px,#e9edf2 20px);}',
+    '.csw-card.off .em{font-size:34px;opacity:.7;}',
+    '.csw-card.off .info{background:none;color:#4a5560;padding-bottom:12px;}',
   ].join('');
 
   function choose(name) {
-    closePanel();
+    closeModal();
     if (window.__codexSkinSwitch) {
       try { window.__codexSkinSwitch(JSON.stringify({ theme: name })); } catch (e) {}
     }
   }
-  function closePanel() { document.getElementById('codex-skin-panel')?.remove(); }
-  function openPanel() {
-    closePanel();
+  function closeModal() { document.getElementById('codex-skin-panel')?.remove(); }
+  function openModal() {
+    closeModal();
     const themes = window.__codexSkin.themes || [];
     const cur = window.__codexSkin.name || '';
-    const panel = document.createElement('div');
-    panel.id = 'codex-skin-panel';
-    const title = document.createElement('div');
-    title.className = 'csw-title'; title.textContent = 'CODEX 皮肤';
-    panel.appendChild(title);
+    const overlay = document.createElement('div');
+    overlay.id = 'codex-skin-panel';
+    overlay.addEventListener('click', (e) => { if (e.target === overlay) closeModal(); });
+
+    const modal = document.createElement('div');
+    modal.className = 'csw-modal';
+    const head = document.createElement('div');
+    head.className = 'csw-head';
+    head.innerHTML = '<span class="t">选择皮肤</span><span class="s">CODEX SKINS</span><span class="x">✕</span>';
+    head.querySelector('.x').addEventListener('click', closeModal);
+    modal.appendChild(head);
+
+    const grid = document.createElement('div');
+    grid.className = 'csw-grid';
     for (const t of themes) {
-      const row = document.createElement('div');
-      row.className = 'csw-item' + (t.name === cur ? ' on' : '');
+      const card = document.createElement('div');
+      card.className = 'csw-card' + (t.name === cur ? ' on' : '');
       const emoji = (t.description || '').match(/\p{Extended_Pictographic}/u);
-      row.innerHTML = '<span class="csw-emoji"></span><span class="csw-name"></span><span class="csw-desc"></span>' + (t.name === cur ? '<span class="csw-check">✓</span>' : '');
-      row.querySelector('.csw-emoji').textContent = emoji ? emoji[0] : '🎨';
-      row.querySelector('.csw-name').textContent = t.name;
-      row.querySelector('.csw-desc').textContent = (t.description || '').replace(/\p{Extended_Pictographic}/gu, '').split('：')[0].slice(0, 8);
-      row.addEventListener('click', () => { if (t.name !== cur) choose(t.name); else closePanel(); });
-      panel.appendChild(row);
+      const desc = (t.description || '').replace(/\p{Extended_Pictographic}/gu, '').replace(/[（(].*?[)）]/g, '').trim();
+      if (t.preview) {
+        const bg = document.createElement('div');
+        bg.className = 'bg';
+        bg.style.backgroundImage = 'url("' + t.preview + '")';
+        card.appendChild(bg);
+      } else {
+        const em = document.createElement('div');
+        em.className = 'em';
+        em.textContent = emoji ? emoji[0] : '🎨';
+        card.appendChild(em);
+      }
+      const info = document.createElement('div');
+      info.className = 'info';
+      info.innerHTML = '<div class="n"></div><div class="d"></div>';
+      info.querySelector('.n').textContent = t.name;
+      info.querySelector('.d').textContent = desc;
+      card.appendChild(info);
+      if (t.name === cur) {
+        const tick = document.createElement('div');
+        tick.className = 'tick';
+        tick.textContent = '✓';
+        card.appendChild(tick);
+      }
+      card.addEventListener('click', () => { if (t.name !== cur) choose(t.name); else closeModal(); });
+      grid.appendChild(card);
     }
+    // "no skin" card
     const off = document.createElement('div');
-    off.className = 'csw-item csw-off';
-    off.innerHTML = '<span class="csw-emoji">🚫</span><span class="csw-name">关闭皮肤</span>' + (cur ? '' : '<span class="csw-check">✓</span>');
-    off.addEventListener('click', () => { if (cur) choose(null); else closePanel(); });
-    panel.appendChild(off);
-    document.body.appendChild(panel);
+    off.className = 'csw-card off' + (cur ? '' : ' on');
+    off.innerHTML = '<div class="em">🚫</div><div class="info"><div class="n">关闭皮肤</div><div class="d">恢复 Codex 原始外观</div></div>' + (cur ? '' : '<div class="tick">✓</div>');
+    off.addEventListener('click', () => { if (cur) choose(null); else closeModal(); });
+    grid.appendChild(off);
+
+    modal.appendChild(grid);
+    overlay.appendChild(modal);
+    document.body.appendChild(overlay);
   }
+  const WIDGET_V = '2'; // bump when the fab's click behavior changes
   function ensureSwitcher() {
     if (!(window.__codexSkin.themes || []).length || !document.body) return;
     let css = document.getElementById('codex-skin-widget-css');
     if (!css) {
       css = document.createElement('style');
       css.id = 'codex-skin-widget-css';
-      css.textContent = WIDGET_CSS;
       (document.head || document.documentElement).appendChild(css);
     }
+    if (css.textContent !== WIDGET_CSS) css.textContent = WIDGET_CSS;
     let fab = document.getElementById('codex-skin-fab');
+    if (fab && fab.getAttribute('data-v') !== WIDGET_V) {
+      // stale fab from an older runtime carries an old click handler
+      fab.remove();
+      document.getElementById('codex-skin-panel')?.remove();
+      fab = null;
+    }
     if (!fab) {
       fab = document.createElement('div');
       fab.id = 'codex-skin-fab';
+      fab.setAttribute('data-v', WIDGET_V);
       fab.title = '切换 Codex 皮肤';
       fab.textContent = '🎨';
       fab.addEventListener('click', (e) => {
         e.stopPropagation();
-        document.getElementById('codex-skin-panel') ? closePanel() : openPanel();
+        document.getElementById('codex-skin-panel') ? closeModal() : openModal();
       });
       document.body.appendChild(fab);
     }
-    if (!window.__codexSkinOutside) {
-      window.__codexSkinOutside = true;
-      document.addEventListener('click', (e) => {
-        const panel = document.getElementById('codex-skin-panel');
-        if (panel && !panel.contains(e.target) && e.target.id !== 'codex-skin-fab') closePanel();
+    if (!window.__codexSkinEsc) {
+      window.__codexSkinEsc = true;
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') document.getElementById('codex-skin-panel')?.remove();
       });
     }
   }

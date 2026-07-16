@@ -1,6 +1,7 @@
 // grand-line — immersive skin runtime.
-// Builds the hero poster, top brand mark and corner compass. All idempotent &
-// self-healing via the CodexSkin helpers (they re-mount if React wipes them).
+
+// full-window adventure montage (lowest layer, CSS keeps it faint)
+CodexSkin.sticker('backdrop', '<div class="gl-backdrop"></div>');
 
 CodexSkin.hero(`
   <div class="cs-hero">

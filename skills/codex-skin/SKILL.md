@@ -19,7 +19,7 @@ Codex 是 Electron 应用。本 skill **不修改任何 App 文件**，而是：
 
 因此：**原始 Apple 签名完整保留** → 不会触发 TCC/钥匙串重新授权；**Codex 自动更新后无需重新打补丁**，重新注入即可。切换主题**无需重启、无需重签、无弹窗**。
 
-**App 内一键切换**：守护进程还会注入右下角的 🎨 悬浮按钮——点开面板即可在所有主题间一键切换或"关闭皮肤"，无需命令行（页面通过 CDP binding `__codexSkinSwitch` 通知守护进程落盘并实时推送）。
+**App 内一键切换**：守护进程注入右下角 🎨 悬浮按钮——点开是一个**画廊弹窗**，每个主题一张视觉预览卡片（当前主题打勾），点卡片即切、含"关闭皮肤"卡，无需命令行（页面通过 CDP binding `__codexSkinSwitch` 通知守护进程落盘并实时推送）。
 
 ## 命令
 
@@ -37,8 +37,9 @@ node <root>/scripts/codex-skin.mjs uninstall       # 卸载 LaunchAgent
 ```
 
 内置主题：
-- `grand-line` 🏴‍☠️ **沉浸式旗舰**：海报 hero banner（夕阳海面+海贼船+字标+限定徽章）+ 背景航海插画 + 顶部品牌标识 + 罗盘。
-- `sakura` 🌸 / `portal` 🛸 / `meadow` 🐄 / `sunny` ☀️：配色系主题（部分含轻量装饰）。
+- `grand-line` 🏴‍☠️ **沉浸式旗舰**：海报 hero banner（夕阳海面+海贼船+字标+限定徽章）+ **全窗骷髅旗冒险蒙太奇背景** + 顶部品牌标识 + 罗盘。
+- `meadow` 🐄 **沉浸式**：大奶牛吉祥物 + 手绘草地 + 散步小牛。
+- `sakura` 🌸 / `portal` 🛸 / `sunny` ☀️：配色系主题（含轻量装饰）。
 
 ## 工作流
 
@@ -51,8 +52,10 @@ node <root>/scripts/codex-skin.mjs uninstall       # 卸载 LaunchAgent
 2. 在 `~/.codex/skins/themes/<新名>/` 建：
    - `skin.css`：覆盖两族 design token + 定义 `.cs-hero` 等视觉层的样式；
    - `skin.js`：用 `CodexSkin.hero(html)` / `CodexSkin.brand(html)` / `CodexSkin.sticker(id,html)` 挂载海报/品牌/贴纸；
-   - `assets/`：图片素材（**优先手写 SVG**，原创、离线、清晰；用 `url("asset:x.svg")` 或 `CodexSkin.asset("x.svg")` 引用，自动内联为 data URI 绕过 CSP）。
-   - 参考内置 `grand-line` 的写法（它就是完整的沉浸式范例）。
+   - `assets/`：图片素材。**优先手写原创 SVG**；用户提供真图（自有海报/壁纸）时直接放进来
+     （jpg/png/webp 均可），用 `url("asset:x.jpg")` / `CodexSkin.asset("x.jpg")` 引用，自动内联 data URI 绕过 CSP。
+   - `preview.svg`：画廊弹窗里的预览卡（可选，无则回退 emoji 卡）。
+   - 参考内置 `grand-line`（全窗背景蒙太奇 + hero 海报）和 `meadow`（大吉祥物）——两个完整沉浸式范例。
 3. `apply <新名>` 实时预览；用 `references/theme-authoring.md` 里的 CDP 截图法自查效果并迭代。
 
 > 版权提示：不要打包明星照片/动漫等受版权素材。要"某明星/某 IP 风"时，用**原创风格化 SVG**再现氛围（如 grand-line 用原创海贼冒险插画呼应海贼王）。

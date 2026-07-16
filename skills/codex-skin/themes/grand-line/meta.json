@@ -1,1 +1,5 @@
-{ "name": "grand-line", "description": "伟大航路（沉浸式）：海报 hero + 航海背景插画 + 品牌徽章 + 罗盘 🏴‍☠️" }
+{
+  "name": "grand-line",
+  "description": "伟大航路（沉浸式）：海报 hero + 航海背景插画 + 品牌徽章 + 罗盘 🏴‍☠️",
+  "preview": "hero.svg"
+}

@@ -63,26 +63,29 @@ aside.app-shell-left-panel {
 ::-webkit-scrollbar-thumb { background: #cfc4a4 !important; border-radius: 8px; }
 ::-webkit-scrollbar-thumb:hover { background: #beb18c !important; }
 
-/* grass strip along the bottom, drawn in pure CSS */
-body::after {
-  content: "";
-  position: fixed; left: 0; right: 0; bottom: 0; height: 26px;
-  z-index: 2147483000; pointer-events: none;
-  background:
-    /* tiny flowers */
-    radial-gradient(3px 3px at 12% 30%, #fff 45%, transparent 55%),
-    radial-gradient(3px 3px at 47% 22%, #ffe08a 45%, transparent 55%),
-    radial-gradient(3px 3px at 78% 34%, #fff 45%, transparent 55%),
-    /* grass blades: two offset layers of spikes */
-    repeating-linear-gradient(80deg,  transparent 0 7px, #6fae4d 7px 9px, transparent 9px 16px),
-    repeating-linear-gradient(100deg, transparent 0 8px, #5c9c3f 8px 10px, transparent 10px 15px),
-    linear-gradient(180deg, transparent 0%, #6fae4d33 20%, #5f9f41 70%);
+/* grass strip along the bottom (hand-drawn SVG, repeats horizontally) */
+.mw-grass {
+  position: fixed; left: 0; right: 0; bottom: 0; height: 44px;
+  z-index: 2147482000; pointer-events: none;
+  background: url("asset:grass.svg") bottom / 560px 44px repeat-x;
+  filter: drop-shadow(0 -2px 6px #57883c22);
 }
 
-/* a cow that wanders the pasture (element injected by skin.js) */
+/* big mascot cow above the home greeting */
+.mw-cow {
+  width: min(300px, 40vw);
+  margin: 0 auto 4px;
+  pointer-events: none;
+  animation: mw-cow-breathe 5s ease-in-out infinite;
+  transform-origin: 50% 90%;
+}
+.mw-cow img { width: 100%; height: auto; display: block; }
+@keyframes mw-cow-breathe { 0%,100% { transform: scale(1); } 50% { transform: scale(1.02); } }
+
+/* a small cow strolling the grass */
 .meadow-cow {
-  position: fixed; bottom: 16px; left: 0; z-index: 2147483001;
-  font-size: 26px; pointer-events: none;
+  position: fixed; bottom: 30px; left: 0; z-index: 2147482001;
+  font-size: 24px; pointer-events: none;
   animation: cow-roam 70s linear infinite alternate;
 }
 @keyframes cow-roam {
@@ -91,7 +94,10 @@ body::after {
   51%  { transform: translateX(88vw) scaleX(-1); }
   100% { transform: translateX(4vw) scaleX(-1); }
 }
-@media (prefers-reduced-motion: reduce) { .meadow-cow { animation: none; left: 4vw; } }
+@media (prefers-reduced-motion: reduce) {
+  .meadow-cow { animation: none; left: 4vw; }
+  .mw-cow { animation: none; }
+}
 
 /* vscode-token bridge (composer, dropdowns, editors, lists) */
 :root.electron-light, :root.electron-dark {

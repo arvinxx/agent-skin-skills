@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 160" preserveAspectRatio="xMidYMid slice">
+  <defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#ffd9ec"/><stop offset="60%" stop-color="#fff0f7"/><stop offset="100%" stop-color="#ffe1ef"/>
+  </linearGradient></defs>
+  <rect width="300" height="160" fill="url(#g)"/>
+  <!-- sakura branch -->
+  <path d="M-10 30 q90 10 150 52" stroke="#8a5a52" stroke-width="7" fill="none" stroke-linecap="round"/>
+  <path d="M60 52 q30 -2 48 16" stroke="#8a5a52" stroke-width="5" fill="none" stroke-linecap="round"/>
+  <g>
+    <g transform="translate(58 44)"><circle r="10" fill="#f9a8cd"/><circle r="4" fill="#fff"/></g>
+    <g transform="translate(96 62)"><circle r="12" fill="#f78fbe"/><circle r="5" fill="#ffe3f0"/></g>
+    <g transform="translate(130 84)"><circle r="9" fill="#f9a8cd"/><circle r="3.6" fill="#fff"/></g>
+    <g transform="translate(30 36)"><circle r="8" fill="#fbc3dc"/><circle r="3" fill="#fff"/></g>
+  </g>
+  <!-- falling petals -->
+  <g fill="#f9a8cd">
+    <path d="M200 40 q8 -6 10 4 q-8 8 -10 -4 z"/>
+    <path d="M240 78 q8 -6 10 4 q-8 8 -10 -4 z"/>
+    <path d="M180 110 q8 -6 10 4 q-8 8 -10 -4 z"/>
+    <path d="M262 128 q8 -6 10 4 q-8 8 -10 -4 z"/>
+  </g>
+</svg>

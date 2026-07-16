@@ -118,16 +118,35 @@ CodexSkin.mount({ id:'x', parent:()=>document.querySelector('…'), prepend:true
 沉浸式配方（对应用户想要的"全皮肤"感）：
 1. **hero 海报**：`CodexSkin.hero()` 挂一个 `.cs-hero`，CSS 里 `background: url("asset:hero.svg") cover`，
    叠一层暗角 scrim + 品牌大字 + 副文案 + 圆形"限定"徽章（照抄 grand-line）。
-2. **背景插画**：放在 `body` 背景（`url("asset:bg.svg")`，opacity 低），并把 `--color-background-surface`
-   设成半透明（如 `#eaf6ffe6`），让插画透出来。
-3. **品牌标识**：`CodexSkin.brand()` 顶部中央小字。
-4. **贴纸/吉祥物**：`CodexSkin.sticker()` 角落，配轻动画。
+2. **全窗背景插画**（最出沉浸感的一招，见 grand-line 的骷髅旗蒙太奇）：
+   ```js
+   CodexSkin.sticker('backdrop', '<div class="my-backdrop"></div>');
+   ```
+   ```css
+   .my-backdrop { position: fixed; inset: 0; z-index: 0; pointer-events: none;
+     background: url("asset:art.svg") center / cover no-repeat; opacity: .16; }
+   ```
+   fixed + z-index 0 会画在普通内容之上，靠低 opacity（0.12–0.2）保证可读性——正是
+   "全窗水印插画"的观感。同时把 `--color-background-surface` 等表面调成半透明
+   （如 `#eaf6ffb8`）让层次更通透。
+3. **大吉祥物**：`CodexSkin.hero()` 也可以直接挂一张吉祥物大图（见 meadow 的
+   `mw-cow`：`<img src="' + CodexSkin.asset('cow.svg') + '">`），呼吸动画用 CSS。
+4. **品牌标识**：`CodexSkin.brand()` 顶部中央小字；**贴纸**：`CodexSkin.sticker()` 角落/满幅。
 
-## 素材：优先手写 SVG
+## 素材：手写 SVG 或用户自备图片
 
-本环境无栅格图像生成工具，且不能打包版权素材 → **手写原创 SVG**：矢量、离线、清晰、体积小。
-放 `assets/`，用 `url("asset:名字.svg")`（CSS）或 `CodexSkin.asset('名字.svg')`（JS）引用，
-构建时自动内联为 `data:` URI。grand-line 的 `hero.svg`/`bg.svg`/`compass.svg` 是现成范例。
+- **默认手写原创 SVG**：本环境无栅格图像生成工具，且不能打包版权素材。矢量、离线、清晰、
+  体积小。范例：grand-line 的 `hero.svg`/`crew.svg`/`compass.svg`、meadow 的 `cow.svg`/`grass.svg`。
+- **用户提供真图时**（明星海报、动漫壁纸等用户自有素材）：直接丢进
+  `~/.codex/skins/themes/<名>/assets/`（jpg/png/webp 都行），CSS 用 `url("asset:xx.jpg")`、
+  JS 用 `CodexSkin.asset('xx.jpg')`，应用时自动内联 data URI；几 MB 的图也没问题。
+  也可以直接引用 `https:` 图片 URL（CSP 允许，但离线会挂）。
+
+## 主题预览卡（画廊弹窗用）
+
+🎨 按钮打开的是画廊弹窗，每个主题一张视觉卡片。预览图解析顺序：
+`<主题>/preview.svg` → `<主题>/preview.png` → `meta.json` 的 `"preview": "<assets 里的文件>"`。
+没有预览图时回退为大 emoji 卡。建议 300×160 横幅构图，底部会压名称/描述渐变。
 
 ## CSP 约束
 

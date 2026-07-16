@@ -128,12 +128,27 @@ export function themeDirs() {
   return dirs;
 }
 
-// [{name, description}] for the in-app switcher panel
+// [{name, description, preview?}] for the in-app switcher gallery.
+// Preview resolution: <theme>/preview.svg|png, else meta.preview (a file in
+// assets/), inlined as a data URI.
 export function listThemesWithMeta() {
   return themeDirs().map((t) => {
-    let description = '';
-    try { description = JSON.parse(fs.readFileSync(path.join(t.dir, 'meta.json'), 'utf8')).description ?? ''; } catch { /* optional */ }
-    return { name: t.name, description };
+    let meta = {};
+    try { meta = JSON.parse(fs.readFileSync(path.join(t.dir, 'meta.json'), 'utf8')); } catch { /* optional */ }
+    let preview = null;
+    const candidates = [
+      path.join(t.dir, 'preview.svg'),
+      path.join(t.dir, 'preview.png'),
+      meta.preview ? path.join(t.dir, 'assets', meta.preview) : null,
+    ].filter(Boolean);
+    for (const f of candidates) {
+      if (fs.existsSync(f)) {
+        const mime = MIME[path.extname(f).toLowerCase()] || 'image/svg+xml';
+        preview = `data:${mime};base64,${fs.readFileSync(f).toString('base64')}`;
+        break;
+      }
+    }
+    return { name: t.name, description: meta.description ?? '', preview };
   });
 }
 

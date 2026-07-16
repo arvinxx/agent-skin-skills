@@ -1,0 +1,99 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMid slice">
+  <!-- full-window pirate-adventure montage, meant to sit at low opacity -->
+  <defs>
+    <linearGradient id="fade" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#2f6d94" stop-opacity=".9"/>
+      <stop offset="100%" stop-color="#2f6d94" stop-opacity=".4"/>
+    </linearGradient>
+  </defs>
+
+  <!-- giant pirate skull with bandana + crossbones, center-right -->
+  <g transform="translate(1010 330) scale(1.5)" fill="#2f6d94">
+    <!-- crossbones -->
+    <g opacity=".9">
+      <rect x="-160" y="-18" width="320" height="26" rx="13" transform="rotate(24)"/>
+      <rect x="-160" y="-18" width="320" height="26" rx="13" transform="rotate(-24)"/>
+      <circle cx="-148" cy="-78" r="20"/><circle cx="-172" cy="-52" r="20"/>
+      <circle cx="148" cy="-78" r="20"/><circle cx="172" cy="-52" r="20"/>
+      <circle cx="-148" cy="78" r="20"/><circle cx="-172" cy="52" r="20"/>
+      <circle cx="148" cy="78" r="20"/><circle cx="172" cy="52" r="20"/>
+    </g>
+    <!-- skull -->
+    <path d="M0 -96 q78 0 82 72 q2 40 -26 58 l0 26 q0 16 -16 16 l-80 0 q-16 0 -16 -16 l0 -26 q-28 -18 -26 -58 q4 -72 82 -72 z" fill="#eaf4fb"/>
+    <!-- bandana -->
+    <path d="M-84 -38 q6 -64 84 -64 q78 0 84 64 l6 10 q-96 22 -180 0 z" fill="#c2402f"/>
+    <circle cx="-30" cy="-72" r="7" fill="#eaf4fb"/><circle cx="16" cy="-84" r="7" fill="#eaf4fb"/><circle cx="52" cy="-64" r="7" fill="#eaf4fb"/>
+    <path d="M-86 -30 q-38 10 -52 44 q30 4 50 -14 z" fill="#c2402f"/>
+    <!-- eyes / nose / teeth -->
+    <ellipse cx="-32" cy="6" rx="20" ry="24" fill="#123a5e"/>
+    <ellipse cx="32" cy="6" rx="20" ry="24" fill="#123a5e"/>
+    <path d="M0 26 l-11 20 22 0 z" fill="#123a5e"/>
+    <g fill="#123a5e">
+      <rect x="-34" y="58" width="8" height="16" rx="3"/>
+      <rect x="-18" y="58" width="8" height="18" rx="3"/>
+      <rect x="-2" y="58" width="8" height="16" rx="3"/>
+      <rect x="14" y="58" width="8" height="18" rx="3"/>
+      <rect x="28" y="58" width="8" height="14" rx="3"/>
+    </g>
+  </g>
+
+  <!-- big sailing ship, left, riding a wave -->
+  <g transform="translate(300 640) scale(1.7)" fill="#2f6d94">
+    <path d="M-130 40 q130 66 260 0 l-30 56 q-100 34 -200 0 z"/>
+    <rect x="-64" y="-120" width="9" height="160"/>
+    <rect x="30" y="-150" width="10" height="190"/>
+    <path d="M-55 -112 q80 10 62 118 l-62 -8 z" opacity=".85"/>
+    <path d="M-64 -108 q-66 12 -50 112 l50 -8 z" opacity=".7"/>
+    <path d="M40 -142 q92 12 72 150 l-72 -10 z" opacity=".85"/>
+    <path d="M30 -138 q-80 14 -62 144 l62 -10 z" opacity=".7"/>
+    <path d="M40 -160 l64 14 -64 16 z" fill="#c2402f"/>
+    <path d="M130 34 l70 -18 -4 14 -62 16 z"/>
+  </g>
+  <!-- wave under ship -->
+  <g stroke="#2f6d94" stroke-width="10" fill="none" stroke-linecap="round" opacity=".8">
+    <path d="M60 760 q60 -36 120 0 t120 0 t120 0"/>
+    <path d="M140 830 q60 -36 120 0 t120 0"/>
+  </g>
+
+  <!-- treasure map corner, bottom right -->
+  <g transform="translate(1300 810)" fill="none" stroke="#2f6d94" stroke-width="8" opacity=".85">
+    <path d="M-80 120 q-60 -90 30 -130 q90 -40 160 10" stroke-dasharray="2 26" stroke-linecap="round"/>
+    <path d="M96 -12 l36 36 M132 -12 l-36 36" stroke-linecap="round" stroke-width="12"/>
+  </g>
+
+  <!-- anchor, top left -->
+  <g transform="translate(240 190) scale(1.15)" fill="#2f6d94" opacity=".9">
+    <circle cx="0" cy="-64" r="18" fill="none" stroke="#2f6d94" stroke-width="10"/>
+    <rect x="-6" y="-46" width="12" height="120" rx="6"/>
+    <rect x="-44" y="-16" width="88" height="11" rx="5"/>
+    <path d="M0 74 q-52 -6 -64 -52 l22 -8 q10 34 42 40 q32 -6 42 -40 l22 8 q-12 46 -64 52 z"/>
+  </g>
+
+  <!-- crossed swords, top right -->
+  <g transform="translate(1380 160) rotate(8)" opacity=".9">
+    <g transform="rotate(40)" fill="#2f6d94">
+      <rect x="-7" y="-120" width="14" height="170" rx="6"/>
+      <rect x="-30" y="46" width="60" height="12" rx="6"/>
+      <rect x="-8" y="56" width="16" height="34" rx="7"/>
+    </g>
+    <g transform="rotate(-40)" fill="#2f6d94">
+      <rect x="-7" y="-120" width="14" height="170" rx="6"/>
+      <rect x="-30" y="46" width="60" height="12" rx="6"/>
+      <rect x="-8" y="56" width="16" height="34" rx="7"/>
+    </g>
+  </g>
+
+  <!-- seagulls -->
+  <g stroke="#2f6d94" stroke-width="9" fill="none" stroke-linecap="round" opacity=".8">
+    <path d="M760 130 q22 -22 44 0 q22 -22 44 0"/>
+    <path d="M660 210 q16 -16 32 0 q16 -16 32 0"/>
+  </g>
+
+  <!-- small island with palm, mid left -->
+  <g transform="translate(120 470)" fill="#2f6d94" opacity=".85">
+    <path d="M-60 60 q60 -40 120 0 z"/>
+    <path d="M-4 12 q-4 -40 8 -56 q4 28 2 56 z"/>
+    <path d="M4 -40 q-30 -22 -56 -10 q26 6 46 22 z"/>
+    <path d="M4 -40 q34 -18 56 -2 q-28 2 -48 16 z"/>
+  </g>
+</svg>

@@ -8,7 +8,7 @@
   color-scheme: light !important;
 
   /* 让主表面半透明，透出背景插画 */
-  --color-background-surface: #eaf6ffe6 !important;
+  --color-background-surface: #eaf6ffb8 !important;
   --color-background-surface-under: #d6ecfc !important;
   --color-background-editor-opaque: #f4fbff !important;
   --color-background-elevated-primary: #ffffffe6 !important;
@@ -43,9 +43,9 @@
   --color-accent-orange: #f08c1b !important;
 
   /* vscode-token 桥接（输入框/下拉/编辑器） */
-  --color-token-main-surface-primary: #eaf6ffe6 !important;
+  --color-token-main-surface-primary: #eaf6ffb8 !important;
   --color-token-main-surface-secondary: #e3f2fd !important;
-  --color-token-bg-primary: #eaf6ffe6 !important;
+  --color-token-bg-primary: #eaf6ffb8 !important;
   --color-token-bg-secondary: #e3f2fd !important;
   --color-token-bg-tertiary: #cfe9fb !important;
   --color-token-side-bar-background: #f2faffd9 !important;
@@ -69,15 +69,20 @@
 /* 全窗背景：航海插画（极淡）叠在海天渐变上 */
 body {
   background:
-    image-set(url("asset:bg.svg")) no-repeat center 20% / min(1600px, 120%) auto,
     radial-gradient(1400px 480px at 50% -18%, #ffffff 0%, transparent 55%),
     linear-gradient(180deg, #cfeafe 0%, #e8f6ff 45%, #d3ecfb 100%) !important;
-  background-blend-mode: normal !important;
+}
+
+/* full-window adventure montage behind everything (opacity keeps text readable) */
+.gl-backdrop {
+  position: fixed; inset: 0; z-index: 0; pointer-events: none;
+  background: url("asset:crew.svg") center / cover no-repeat;
+  opacity: .16;
 }
 
 /* 侧栏半透明，透出背景 */
 aside.app-shell-left-panel {
-  background: linear-gradient(180deg, #f2faffe0 0%, #e3f1fbe0 100%) !important;
+  background: linear-gradient(180deg, #f2faffc4 0%, #e3f1fbc9 100%) !important;
   backdrop-filter: blur(14px) saturate(1.05);
 }
 
